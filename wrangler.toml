@@ -23,3 +23,14 @@ ALERT_CHECK_INTERVAL_MINUTES = "30"
 ALERT_WINDOW_MINUTES = "180"
 MAX_ALERTS_PER_USER = "3"
 DRY_RUN = "false"
+
+# Persisted logs and traces in the Cloudflare dashboard (Workers & Pages > train-status-bot > Observability).
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+
+[observability.traces]
+enabled = true
