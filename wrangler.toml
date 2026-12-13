@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "train-bot"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "d734fa0f-acc4-459a-8ef7-59bd4fae5801"
 migrations_dir = "migrations"
 
 [triggers]
