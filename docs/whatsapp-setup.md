@@ -12,7 +12,7 @@ You will collect five values:
 | Permanent access token | `WHATSAPP_TOKEN` secret |
 | App Secret | `WHATSAPP_APP_SECRET` secret |
 | Verify token (you make it up) | `WHATSAPP_VERIFY_TOKEN` secret |
-| Your own WhatsApp number | `ALERT_ALLOWLIST` var |
+| Your own WhatsApp number | `ALERT_ALLOWLIST` secret |
 
 ## 1. Create the Meta app
 
@@ -55,8 +55,9 @@ doesn't expire:
 ## 5. Deploy the Worker
 
 Follow **Deploy** in the README. When you get to `wrangler secret put`, paste the
-values from steps 2–4. Set `ALERT_ALLOWLIST` in `wrangler.toml` to your own
-number in international form without `+` (e.g. `919876543210`).
+values from steps 2–4. For `ALERT_ALLOWLIST`, enter your own number in
+international form without `+` (e.g. `919876543210`). It's a secret so your
+number stays out of the public repo.
 
 Your webhook URL is `https://train-status-bot.<your-subdomain>.workers.dev/webhook`.
 

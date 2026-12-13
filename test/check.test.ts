@@ -81,7 +81,10 @@ describe("runAlertChecks", () => {
     const s = setup(liveWith());
     await s.go();
     expect(s.fetches).toEqual([]);
-    await s.go(NOW + 6 * MIN);
+    await s.go(NOW + 15 * MIN); // 25 min since last check: still waiting (interval 30)
+    expect(s.fetches).toEqual([]);
+    await s.go(NOW + 21 * MIN); // 31 min
+
     expect(s.fetches.length).toBe(1);
   });
 
@@ -140,5 +143,30 @@ describe("runAlertChecks", () => {
     expect(s.fetches).toEqual([]);
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM subscriptions").first<{ n: number }>();
     expect(n!.n).toBe(0);
+  });
+});
+
+describe("alert budget over a full approach", () => {
+  it("default config keeps checking until the train reaches the station", async () => {
+    const arrival = NOW + 180 * MIN;
+    await addSubscription(env.DB, { ...base, expectedArrival: arrival, lastCheckedAt: null });
+    const cfg = config(env);
+    let alertCalls = 0;
+    let lastFetchAt = 0;
+    const rr: RailRadar = {
+      async getLive() {
+        if (alertCalls >= cfg.alertDailyApiCap) throw new RailRadarError("BUDGET_EXHAUSTED");
+        alertCalls++;
+        return liveWith({ delay: 10, expected: arrival });
+      },
+      getBoard: async () => { throw new Error(); },
+    };
+    for (let t = NOW; t < arrival; t += 5 * MIN) {
+      const before = alertCalls;
+      await runAlertChecks({ env, cfg, rr, now: t, send: async () => {} });
+      if (alertCalls > before) lastFetchAt = t;
+    }
+    expect(alertCalls).toBeLessThanOrEqual(cfg.alertDailyApiCap);
+    expect(arrival - lastFetchAt).toBeLessThanOrEqual(35 * MIN);
   });
 });

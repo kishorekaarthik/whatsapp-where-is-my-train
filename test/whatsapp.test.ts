@@ -26,7 +26,7 @@ describe("verifySignature", () => {
 describe("parseIncoming", () => {
   it("text message", () => {
     expect(parseIncoming(metaText)).toEqual([
-      { id: "wamid.TEXT1", from: "919800000001", text: "12627 KPD", timestamp: 1765600000000 },
+      { id: "wamid.TEXT1", from: "919800000001", text: "12627 KPD", type: "text", timestamp: 1765600000000 },
     ]);
   });
   it("status-only payload gives nothing", () => expect(parseIncoming(metaStatus)).toEqual([]));
@@ -34,6 +34,7 @@ describe("parseIncoming", () => {
     const [m] = parseIncoming(metaImage);
     expect(m.text).toBeNull();
     expect(m.id).toBe("wamid.IMG1");
+    expect(m.type).toBe("image");
   });
   it("malformed input gives nothing", () => {
     expect(parseIncoming(null)).toEqual([]);

@@ -9,7 +9,8 @@ export interface Env {
   ALERT_DAILY_API_CAP: string;
   USER_DAILY_LOOKUPS: string;
   CACHE_TTL_SECONDS: string;
-  ALERT_ALLOWLIST: string;
+  /** Secret: comma-separated WhatsApp numbers allowed to use alerts. */
+  ALERT_ALLOWLIST?: string;
   ALERT_STEP_MINUTES: string;
   ALERT_CHECK_INTERVAL_MINUTES: string;
   ALERT_WINDOW_MINUTES: string;
@@ -43,7 +44,7 @@ export function config(env: Env): Config {
     cacheTtlSeconds: int(env.CACHE_TTL_SECONDS, 120),
     alertAllowlist: (env.ALERT_ALLOWLIST ?? "").split(",").map((s) => s.trim().replace(/^\+/, "")).filter(Boolean),
     alertStepMinutes: int(env.ALERT_STEP_MINUTES, 30),
-    alertCheckIntervalMinutes: int(env.ALERT_CHECK_INTERVAL_MINUTES, 15),
+    alertCheckIntervalMinutes: int(env.ALERT_CHECK_INTERVAL_MINUTES, 30),
     alertWindowMinutes: int(env.ALERT_WINDOW_MINUTES, 180),
     maxAlertsPerUser: int(env.MAX_ALERTS_PER_USER, 3),
     dryRun: env.DRY_RUN === "true",

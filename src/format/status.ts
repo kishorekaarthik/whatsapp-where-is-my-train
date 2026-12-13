@@ -82,7 +82,8 @@ function updatedLine(lastUpdatedAt: number | null, now: number): string | null {
   return `Updated ${Math.floor(age / (60 * MIN))} h ago`;
 }
 
-export function formatStatus(live: LiveStatus, opts: { station?: string; now: number }): string {
+/** `hint`: add a line suggesting a station code (for number-only queries). */
+export function formatStatus(live: LiveStatus, opts: { station?: string; now: number; hint?: boolean }): string {
   const blocks: string[][] = [
     [`${live.trainNumber} ${live.trainName}`.trim(), `Run started ${istDayLabel(live.startDate)}`],
     bodyLines(live, opts.now),
@@ -93,5 +94,8 @@ export function formatStatus(live: LiveStatus, opts: { station?: string; now: nu
   }
   const updated = live.state === "completed" ? null : updatedLine(live.lastUpdatedAt, opts.now);
   if (updated) blocks.push([updated]);
+  if (opts.hint) {
+    blocks.push([`Send ${live.trainNumber} with your station code (e.g. ${live.trainNumber} KPD) for the run coming to you.`]);
+  }
   return blocks.map((b) => b.join("\n")).join("\n\n");
 }

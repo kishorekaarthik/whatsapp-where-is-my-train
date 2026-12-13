@@ -3,6 +3,8 @@ export interface Incoming {
   from: string;
   /** null for non-text messages (images, locations, ...). */
   text: string | null;
+  /** WhatsApp message type: text, image, reaction, ... */
+  type: string;
   /** epoch ms */
   timestamp: number;
 }
@@ -33,7 +35,7 @@ export function parseIncoming(payload: unknown): Incoming[] {
         if (typeof m?.id !== "string" || typeof m?.from !== "string") continue;
         const text = m.type === "text" && typeof m.text?.body === "string" ? m.text.body : null;
         const ts = Number(m.timestamp);
-        out.push({ id: m.id, from: m.from, text, timestamp: Number.isFinite(ts) ? ts * 1000 : 0 });
+        out.push({ id: m.id, from: m.from, text, type: String(m.type ?? "unknown"), timestamp: Number.isFinite(ts) ? ts * 1000 : 0 });
       }
     }
   }

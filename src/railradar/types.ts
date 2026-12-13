@@ -56,6 +56,7 @@ export type RailRadarErrorCode =
   | "STATION_NOT_FOUND"
   | "TRAIN_NOT_RUNNING"
   | "RATE_LIMITED"
+  | "QUOTA_EXHAUSTED"
   | "BUDGET_EXHAUSTED"
   | "UNAVAILABLE";
 

@@ -55,6 +55,12 @@ describe("formatStatus", () => {
     expect(formatStatus(l, { now: NOW })).toContain("Last passed Ambur (AB), now 4.2 km past it");
   });
 
+  it("number-only reply suggests adding a station code", () => {
+    const out = formatStatus(running(), { now: NOW, hint: true });
+    expect(out.split("\n").at(-1)).toBe("Send 12627 with your station code (e.g. 12627 KPD) for the run coming to you.");
+    expect(formatStatus(running(), { now: NOW })).not.toContain("station code");
+  });
+
   it("no station line without station", () => {
     expect(formatStatus(running(), { now: NOW })).not.toContain("Katpadi");
   });
@@ -141,6 +147,9 @@ describe("formatStatus", () => {
       messages.alertCancelled("12627"),
       messages.alertsStopped(1),
       messages.alertsStopped(0),
+      messages.alertExists("12627", "KPD"),
+      messages.alertsKept,
+      messages.errors.QUOTA_EXHAUSTED({}),
     ];
     for (const o of outs) expect(o).not.toMatch(/\p{Extended_Pictographic}/u);
   });

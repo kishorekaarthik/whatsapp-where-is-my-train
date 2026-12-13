@@ -11,14 +11,15 @@ migrations_dir = "migrations"
 [triggers]
 crons = ["*/5 * * * *"]
 
+# ALERT_ALLOWLIST (your WhatsApp number, e.g. 919876543210) is a secret so it never lands in git:
+#   npx wrangler secret put ALERT_ALLOWLIST
 [vars]
 DAILY_API_CAP = "16"
 ALERT_DAILY_API_CAP = "8"
 USER_DAILY_LOOKUPS = "10"
 CACHE_TTL_SECONDS = "120"
-ALERT_ALLOWLIST = ""
 ALERT_STEP_MINUTES = "30"
-ALERT_CHECK_INTERVAL_MINUTES = "15"
+ALERT_CHECK_INTERVAL_MINUTES = "30"
 ALERT_WINDOW_MINUTES = "180"
 MAX_ALERTS_PER_USER = "3"
 DRY_RUN = "false"

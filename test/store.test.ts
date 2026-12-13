@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { config } from "../src/env";
 import {
   activeSubscriptions, addSubscription, budgetTryConsume, cacheGet, cachePut, cleanup, consumeUserLookup,
-  countSubscriptions, deleteSubscription, deleteSubscriptionsForUser, markProcessed, touchUser, updateSubscription,
+  countSubscriptions, deleteSubscription, deleteSubscriptionsForUser, markProcessed, quotaBlockedUntil, setQuotaBlock,
+  touchUser, updateSubscription,
 } from "../src/store";
 
 const db = () => env.DB;
@@ -24,7 +25,7 @@ describe("config", () => {
     expect(c.cacheTtlSeconds).toBe(120);
     expect(c.alertAllowlist).toEqual(["919800000001"]);
     expect(c.alertStepMinutes).toBe(30);
-    expect(c.alertCheckIntervalMinutes).toBe(15);
+    expect(c.alertCheckIntervalMinutes).toBe(30);
     expect(c.alertWindowMinutes).toBe(180);
     expect(c.maxAlertsPerUser).toBe(3);
     expect(c.dryRun).toBe(true);
@@ -63,6 +64,15 @@ describe("budget", () => {
   });
 });
 
+describe("quota block", () => {
+  it("blocks until a time, then clears", async () => {
+    expect(await quotaBlockedUntil(db(), T0)).toBeNull();
+    await setQuotaBlock(db(), T0 + 60_000);
+    expect(await quotaBlockedUntil(db(), T0)).toBe(T0 + 60_000);
+    expect(await quotaBlockedUntil(db(), T0 + 60_000)).toBeNull();
+  });
+});
+
 describe("dedupe", () => {
   it("markProcessed returns true then false", async () => {
     expect(await markProcessed(db(), "wamid.1", T0)).toBe(true);
@@ -92,6 +102,14 @@ describe("users", () => {
 });
 
 describe("subscriptions", () => {
+  it("addSubscription upserts on (phone, train, startDate, station)", async () => {
+    expect(await addSubscription(db(), sub("91dup"))).toBe(true);
+    expect(await addSubscription(db(), sub("91dup", { expiresAt: T0 + 30 * H }))).toBe(false);
+    expect(await countSubscriptions(db(), "91dup")).toBe(1);
+    const [s] = (await activeSubscriptions(db(), T0)).filter((x) => x.phone === "91dup");
+    expect(s.expiresAt).toBe(T0 + 30 * H);
+  });
+
   it("add, count, update, delete", async () => {
     await addSubscription(db(), sub("91d"));
     await addSubscription(db(), sub("91d", { station: "YNK" }));

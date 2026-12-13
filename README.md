@@ -51,12 +51,13 @@ passed your station.
 
 ### Late alerts
 
-After `alert 12627 KPD`, a cron job checks the run every 15 minutes once it is
+After `alert 12627 KPD`, a cron job checks the run every 30 minutes once it is
 within 3 hours of your station. It messages you only when the delay crosses a new
 30-minute step (30, 60, 90...), or if the run is cancelled. Alerts end when the
 train passes your station, when you send `stop`, or 24 hours after your last
 message. The 24-hour limit keeps every message inside WhatsApp's free service
-window.
+window. Sending the same alert again just refreshes it, and replying "ok" to an
+alert keeps it on.
 
 ## Architecture
 
@@ -90,8 +91,12 @@ built around that limit:
 - **Daily budget:** 16 calls per IST day, counted atomically in D1. Alerts may
   use at most 8 of them, so lookups always have room.
 - **Per-user limit:** 10 lookups per person per day.
-- **Alert polling:** checks run only near the station, at most every 15 minutes,
-  with one fetch per run shared by everyone watching it.
+- **Alert polling:** checks run only near the station, at most every 30 minutes
+  (about 6 calls per alert, within the 8 reserved), with one fetch per run shared
+  by everyone watching it.
+- **Quota guard:** if RailRadar reports the monthly quota is used up (or returns
+  429), the bot stops calling and says so, instead of spending budget on failed
+  calls.
 - **Clear failures:** when the budget or API is out, users get a one-line
   explanation, never silence.
 
@@ -104,7 +109,7 @@ Requirements: Node 20+.
 ```sh
 npm install
 cp .dev.vars.example .dev.vars   # fill in RAILRADAR_API_KEY and a WHATSAPP_APP_SECRET
-npm test                         # 115 tests, run inside the Workers runtime
+npm test                         # 124 tests, run inside the Workers runtime
 npm run typecheck
 ```
 
@@ -134,11 +139,11 @@ To trigger the alert cron locally:
    npx wrangler secret put WHATSAPP_PHONE_NUMBER_ID
    npx wrangler secret put WHATSAPP_APP_SECRET
    npx wrangler secret put WHATSAPP_VERIFY_TOKEN
+   npx wrangler secret put ALERT_ALLOWLIST   # your WhatsApp number, e.g. 919876543210
    ```
-5. Put your WhatsApp number in `ALERT_ALLOWLIST` in `wrangler.toml`
-   (international form without `+`).
-6. `npm run deploy`
-7. Connect the webhook in Meta's dashboard. See
+   `ALERT_ALLOWLIST` is a secret so your phone number never lands in git.
+5. `npm run deploy`
+6. Connect the webhook in Meta's dashboard. See
    [docs/whatsapp-setup.md](docs/whatsapp-setup.md).
 
 ## Tech

@@ -40,6 +40,7 @@ const errors: Record<ErrorKey, (c: ErrorContext) => string> = {
   TRAIN_NOT_RUNNING: (c) => `${c.train} does not run on ${c.date ? istDayLabel(c.date) : "that date"}.`,
   RATE_LIMITED: () => UNAVAILABLE,
   UNAVAILABLE: () => UNAVAILABLE,
+  QUOTA_EXHAUSTED: () => "Train data for this month has run out. Try again later.",
   BUDGET_EXHAUSTED: () => "Daily lookup limit reached. Try again after midnight.",
   USER_LIMIT: (c) => `You have used today's ${c.n} lookups. Try again after midnight.`,
   STATION_NOT_ON_ROUTE: (c) => `${c.train} does not stop at ${c.station}. It runs ${c.from} to ${c.to}.`,
@@ -63,6 +64,8 @@ export const messages = {
     ]
       .filter((x): x is string => Boolean(x))
       .join("\n\n"),
+  alertExists: (train: string, station: string) => `Alert already set for ${train} at ${station}.`,
+  alertsKept: "Alerts kept on. Send stop to cancel them.",
   alertCancelled: (train: string) => `${train} has been cancelled for this run. Alert removed.`,
   alertsStopped: (count: number) => (count > 0 ? `Stopped ${count} alert(s).` : "You have no active alerts."),
 };

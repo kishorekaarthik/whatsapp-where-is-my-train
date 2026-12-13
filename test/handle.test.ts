@@ -31,13 +31,13 @@ function rr(over: Partial<RailRadar> = {}): RailRadar {
 }
 
 let seq = 0;
-const msg = (from: string, text: string | null, id = `wamid.${++seq}`) => ({ id, from, text, timestamp: NOW });
+const msg = (from: string, text: string | null, id = `wamid.${++seq}`) => ({ id, from, text, type: text === null ? "image" : "text", timestamp: NOW });
 const run = (m: ReturnType<typeof msg>, r: RailRadar = rr()) => handleIncoming({ env, cfg: config(env), rr: r, now: NOW }, m);
 
 describe("handleIncoming", () => {
   it("dedupes repeated message id", async () => {
     const m = msg("91u1", "12627");
-    expect(await run(m)).toBe(formatStatus(live, { now: NOW }));
+    expect(await run(m)).toBe(formatStatus(live, { now: NOW, hint: true }));
     expect(await run(m)).toBeNull();
     const row = await env.DB.prepare("SELECT lookups FROM users WHERE phone = '91u1'").first<{ lookups: number }>();
     expect(row!.lookups).toBe(1);
@@ -85,11 +85,29 @@ describe("handleIncoming", () => {
     const row = await env.DB.prepare("SELECT * FROM subscriptions WHERE phone = ?").bind(OWNER).first<any>();
     expect(row).toMatchObject({ train: "12627", start_date: "2026-12-13", station: "HUP", last_alerted_delay: 30, expected_arrival: NOW + 2 * 3600_000 });
     expect(row.expires_at).toBe(NOW + 24 * 3600_000);
-    await run(msg(OWNER, "alert 12627 HUP"));
-    await run(msg(OWNER, "alert 12627 HUP"));
-    expect(await run(msg(OWNER, "alert 12627 HUP"))).toBe("You already have 3 alerts. Send stop to clear them.");
+    await run(msg(OWNER, "alert 12627 SBC"));
+    await run(msg(OWNER, "alert 12627 XYZ".replace("XYZ", "HUP")));
+    const both = rr({ getLive: async () => ({ ...live, route: [...live.route, { ...live.route[1], stationCode: "DMM", distanceKm: 200 }, { ...live.route[1], stationCode: "ATP", distanceKm: 300 }] }) });
+    await run(msg(OWNER, "alert 12627 DMM"), both);
+    expect(await run(msg(OWNER, "alert 12627 ATP"), both)).toBe("You already have 3 alerts. Send stop to clear them.");
     expect(await run(msg(OWNER, "stop"))).toBe("Stopped 3 alert(s).");
     expect(await run(msg(OWNER, "stop"))).toBe("You have no active alerts.");
+  });
+
+  it("repeating an alert does not duplicate it", async () => {
+    await run(msg(OWNER, "alert 12627 HUP"));
+    expect(await run(msg(OWNER, "alert 12627 HUP"))).toBe(messages.alertExists("12627", "HUP"));
+    expect(await countSubscriptions(env.DB, OWNER)).toBe(1);
+    await run(msg(OWNER, "stop"));
+  });
+
+  it("replying to an alert keeps it on without the help text", async () => {
+    await run(msg(OWNER, "alert 12627 HUP"));
+    expect(await run(msg(OWNER, "ok thanks"))).toBe(messages.alertsKept);
+    expect(await run(msg(OWNER, null))).toBe(messages.alertsKept);
+    expect(await run({ ...msg(OWNER, null), type: "reaction" })).toBeNull();
+    await run(msg(OWNER, "stop"));
+    expect(await run(msg(OWNER, "ok"))).toBe(messages.help);
   });
 
   it("alerts don't use the lookup count", async () => {

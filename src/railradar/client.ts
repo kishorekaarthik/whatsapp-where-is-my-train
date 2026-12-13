@@ -1,11 +1,14 @@
 import type { Config } from "../env";
-import { budgetTryConsume, cacheGet, cachePut } from "../store";
+import { budgetTryConsume, cacheGet, cachePut, quotaBlock, setQuotaBlock } from "../store";
 import { istDate } from "../time";
 import { normalizeBoard, normalizeLive } from "./normalize";
 import { RailRadarError, type LiveStatus, type StationBoard } from "./types";
 
 const BASE = "https://api.railradar.in";
 const TIMEOUT_MS = 8000;
+const MINUTE_BLOCK_MS = 60_000;
+/** After the monthly quota runs out, probe again at most every 6 hours. */
+const MONTH_BLOCK_MS = 6 * 3600_000;
 
 export interface RailRadar {
   getLive(train: string, date?: string): Promise<LiveStatus>;
@@ -34,6 +37,9 @@ export function createRailRadar(deps: RailRadarDeps): RailRadar {
   async function fetchBody(path: string, notFound: "TRAIN_NOT_FOUND" | "STATION_NOT_FOUND"): Promise<unknown> {
     const now = deps.now();
 
+    const block = await quotaBlock(deps.db, now);
+    if (block) throw new RailRadarError(block.reason === "month" ? "QUOTA_EXHAUSTED" : "RATE_LIMITED");
+
     const allowed = await budgetTryConsume(deps.db, istDate(new Date(now)), deps.kind, {
       total: deps.cfg.dailyApiCap,
       alert: deps.cfg.alertDailyApiCap,
@@ -57,6 +63,10 @@ export function createRailRadar(deps: RailRadarDeps): RailRadar {
       body = null;
     }
 
+    const monthLeft = res.headers.get("X-RateLimit-Remaining-Month");
+    const monthGone = monthLeft !== null && Number(monthLeft) <= 0;
+    if (monthGone) await setQuotaBlock(deps.db, now + MONTH_BLOCK_MS, "month");
+
     if (res.ok) return body;
     const code = errorCode(body);
     if (res.status === 404) {
@@ -64,7 +74,11 @@ export function createRailRadar(deps: RailRadarDeps): RailRadar {
       throw new RailRadarError(notFound);
     }
     if (res.status === 422 && code === "TRAIN_NOT_RUNNING") throw new RailRadarError("TRAIN_NOT_RUNNING");
-    if (res.status === 429) throw new RailRadarError("RATE_LIMITED");
+    if (res.status === 429) {
+      if (monthGone) throw new RailRadarError("QUOTA_EXHAUSTED");
+      await setQuotaBlock(deps.db, now + MINUTE_BLOCK_MS, "minute");
+      throw new RailRadarError("RATE_LIMITED");
+    }
     throw new RailRadarError("UNAVAILABLE", `RailRadar HTTP ${res.status}${code ? ` ${code}` : ""}`);
   }
 

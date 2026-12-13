@@ -37,6 +37,25 @@ export async function budgetTryConsume(
   return res.meta.changes > 0;
 }
 
+// ---- quota block (after RailRadar 429 / monthly quota used up) ----
+export type BlockReason = "minute" | "month";
+
+export async function setQuotaBlock(db: D1Database, until: number, reason: BlockReason = "minute"): Promise<void> {
+  await db
+    .prepare("INSERT INTO api_block (id, until, reason) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET until = excluded.until, reason = excluded.reason")
+    .bind(until, reason)
+    .run();
+}
+
+export async function quotaBlock(db: D1Database, now: number): Promise<{ until: number; reason: BlockReason } | null> {
+  const row = await db.prepare("SELECT until, reason FROM api_block WHERE id = 1").first<{ until: number; reason: BlockReason }>();
+  return row && row.until > now ? row : null;
+}
+
+export async function quotaBlockedUntil(db: D1Database, now: number): Promise<number | null> {
+  return (await quotaBlock(db, now))?.until ?? null;
+}
+
 // ---- dedupe ----
 export async function markProcessed(db: D1Database, messageId: string, now: number): Promise<boolean> {
   const res = await db
@@ -111,13 +130,28 @@ const COLUMNS: Record<keyof Omit<Subscription, "id">, string> = {
   expiresAt: "expires_at",
 };
 
-export async function addSubscription(db: D1Database, s: Omit<Subscription, "id">): Promise<void> {
-  await db
+/** Adds an alert; if the same (phone, train, startDate, station) exists, refreshes its expiry. Returns true if new. */
+export async function addSubscription(db: D1Database, s: Omit<Subscription, "id">): Promise<boolean> {
+  const res = await db
     .prepare(
-      "INSERT INTO subscriptions (phone, train, start_date, station, last_alerted_delay, expected_arrival, last_checked_at, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT OR IGNORE INTO subscriptions (phone, train, start_date, station, last_alerted_delay, expected_arrival, last_checked_at, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(s.phone, s.train, s.startDate, s.station, s.lastAlertedDelay, s.expectedArrival, s.lastCheckedAt, s.expiresAt, Date.now())
     .run();
+  if (res.meta.changes > 0) return true;
+  await db
+    .prepare("UPDATE subscriptions SET expires_at = ? WHERE phone = ? AND train = ? AND start_date = ? AND station = ?")
+    .bind(s.expiresAt, s.phone, s.train, s.startDate, s.station)
+    .run();
+  return false;
+}
+
+export async function hasSubscription(db: D1Database, phone: string, train: string, startDate: string, station: string): Promise<boolean> {
+  const row = await db
+    .prepare("SELECT 1 AS x FROM subscriptions WHERE phone = ? AND train = ? AND start_date = ? AND station = ?")
+    .bind(phone, train, startDate, station)
+    .first();
+  return row !== null;
 }
 
 export async function countSubscriptions(db: D1Database, phone: string): Promise<number> {

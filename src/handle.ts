@@ -6,7 +6,8 @@ import type { RailRadar } from "./railradar/client";
 import { RailRadarError } from "./railradar/types";
 import { SelectError, selectRun } from "./runs/select";
 import {
-  addSubscription, consumeUserLookup, countSubscriptions, deleteSubscriptionsForUser, markProcessed, touchUser,
+  addSubscription, consumeUserLookup, countSubscriptions, deleteSubscriptionsForUser, hasSubscription, markProcessed,
+  touchUser,
 } from "./store";
 import { istDate } from "./time";
 import type { Incoming } from "./whatsapp/webhook";
@@ -34,7 +35,7 @@ async function status(deps: HandleDeps, from: string, cmd: Extract<Command, { ki
   }
   try {
     const live = await selectRun(deps.rr, cmd);
-    return formatStatus(live, { station: cmd.station, now });
+    return formatStatus(live, { station: cmd.station, now, hint: !cmd.station && !cmd.date });
   } catch (e) {
     return errorReply(e, cmd);
   }
@@ -43,17 +44,18 @@ async function status(deps: HandleDeps, from: string, cmd: Extract<Command, { ki
 async function alert(deps: HandleDeps, from: string, cmd: Extract<Command, { kind: "alert" }>): Promise<string> {
   const { cfg, env, now } = deps;
   if (!cfg.alertAllowlist.includes(from)) return messages.errors.ALERTS_UNAVAILABLE({});
-  if ((await countSubscriptions(env.DB, from)) >= cfg.maxAlertsPerUser) {
-    return messages.errors.TOO_MANY_ALERTS({ max: cfg.maxAlertsPerUser });
-  }
   try {
     const live = await selectRun(deps.rr, cmd);
     if (live.state === "cancelled" || live.state === "completed") {
       return formatStatus(live, { station: cmd.station, now });
     }
+    const exists = await hasSubscription(env.DB, from, cmd.train, live.startDate, cmd.station);
+    if (!exists && (await countSubscriptions(env.DB, from)) >= cfg.maxAlertsPerUser) {
+      return messages.errors.TOO_MANY_ALERTS({ max: cfg.maxAlertsPerUser });
+    }
     const stop = live.route.find((r) => r.stationCode === cmd.station);
     const step = cfg.alertStepMinutes;
-    await addSubscription(env.DB, {
+    const added = await addSubscription(env.DB, {
       phone: from,
       train: cmd.train,
       startDate: live.startDate,
@@ -63,6 +65,7 @@ async function alert(deps: HandleDeps, from: string, cmd: Extract<Command, { kin
       lastCheckedAt: now,
       expiresAt: now + DAY,
     });
+    if (!added) return messages.alertExists(cmd.train, cmd.station);
     return messages.alertStarted(cmd.train, cmd.station, live.delayMinutes);
   } catch (e) {
     return errorReply(e, cmd);
@@ -73,10 +76,10 @@ async function alert(deps: HandleDeps, from: string, cmd: Extract<Command, { kin
 export async function handleIncoming(deps: HandleDeps, msg: Incoming): Promise<string | null> {
   const db = deps.env.DB;
   if (!(await markProcessed(db, msg.id, deps.now))) return null;
-  await touchUser(db, msg.from, deps.now);
-  if (msg.text === null) return messages.help;
+  await touchUser(db, msg.from, deps.now); // any message keeps the user's alerts alive for 24 h
+  if (msg.type === "reaction") return null;
 
-  const cmd = parseCommand(msg.text, new Date(deps.now));
+  const cmd = msg.text === null ? ({ kind: "help" } as const) : parseCommand(msg.text, new Date(deps.now));
   switch (cmd.kind) {
     case "status":
       return status(deps, msg.from, cmd);
@@ -85,6 +88,7 @@ export async function handleIncoming(deps: HandleDeps, msg: Incoming): Promise<s
     case "stop":
       return messages.alertsStopped(await deleteSubscriptionsForUser(db, msg.from));
     default:
-      return messages.help;
+      // Replying "ok" to an alert should not trigger the whole help text.
+      return (await countSubscriptions(db, msg.from)) > 0 ? messages.alertsKept : messages.help;
   }
 }

@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { config } from "../src/env";
 import { createRailRadar } from "../src/railradar/client";
 import { RailRadarError } from "../src/railradar/types";
-import { budgetTryConsume } from "../src/store";
+import { budgetTryConsume, setQuotaBlock } from "../src/store";
 import { rawBoard, rawLive } from "./helpers";
 
-type Reply = { status: number; body: unknown } | Error;
+type Reply = { status: number; body: unknown; headers?: Record<string, string> } | Error;
 
 function stub(reply: Reply | ((url: string) => Reply)) {
   const calls: { url: string; auth: string | null }[] = [];
@@ -15,7 +15,7 @@ function stub(reply: Reply | ((url: string) => Reply)) {
     calls.push({ url, auth: new Headers(init?.headers).get("Authorization") });
     const r = typeof reply === "function" ? reply(url) : reply;
     if (r instanceof Error) throw r;
-    return new Response(JSON.stringify(r.body), { status: r.status });
+    return new Response(JSON.stringify(r.body), { status: r.status, headers: r.headers });
   }) as typeof fetch;
   return { f, calls };
 }
@@ -23,6 +23,7 @@ function stub(reply: Reply | ((url: string) => Reply)) {
 let t = Date.parse("2026-12-13T10:00:00Z");
 function make(f: typeof fetch, kind: "lookup" | "alert" = "lookup", cfgOver = {}) {
   const now = { v: (t += 86_400_000) }; // fresh IST day per test -> fresh budget
+  void setQuotaBlock(env.DB, 0); // clear any block left by an earlier test
   const rr = createRailRadar({
     db: env.DB, apiKey: "test-key", cfg: { ...config(env), ...cfgOver }, kind, now: () => now.v, fetch: f,
   });
@@ -107,6 +108,34 @@ describe("RailRadar client", () => {
     expect(s.calls.length).toBe(1);
     expect((await rr.getLive("12627")).trainNumber).toBe("12627");
     void now;
+  });
+
+  it("per-minute 429 blocks calls for a minute", async () => {
+    let n = 0;
+    const s = stub(() => (n++ === 0 ? { ...err(429, "TOO_MANY_REQUESTS"), headers: { "X-RateLimit-Remaining-Month": "200" } } : ok(rawLive())));
+    const { rr, now } = make(s.f);
+    expect(await code(rr.getLive("12627"))).toBe("RATE_LIMITED");
+    expect(await code(rr.getLive("12627"))).toBe("RATE_LIMITED");
+    expect(s.calls.length).toBe(1);
+    now.v += 61_000;
+    expect((await rr.getLive("12627")).trainNumber).toBe("12627");
+  });
+
+  it("monthly quota used up: stops calling and says so", async () => {
+    const s = stub({ ...err(429, "TOO_MANY_REQUESTS"), headers: { "X-RateLimit-Remaining-Month": "0" } });
+    const { rr, now } = make(s.f);
+    expect(await code(rr.getLive("12627"))).toBe("QUOTA_EXHAUSTED");
+    now.v += 60 * 60_000;
+    expect(await code(rr.getLive("12627", "2026-12-12"))).toBe("QUOTA_EXHAUSTED");
+    expect(s.calls.length).toBe(1);
+  });
+
+  it("last monthly call succeeds, then blocks further calls", async () => {
+    const s = stub({ ...ok(rawLive()), headers: { "X-RateLimit-Remaining-Month": "0" } });
+    const { rr } = make(s.f);
+    expect((await rr.getLive("12627")).trainNumber).toBe("12627");
+    expect(await code(rr.getLive("12627", "2026-12-12"))).toBe("QUOTA_EXHAUSTED");
+    expect(s.calls.length).toBe(1);
   });
 
   it("alert kind uses the alert sub-cap", async () => {
