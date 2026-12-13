@@ -58,6 +58,34 @@ describe("worker fetch", () => {
     expect(res.status).toBe(200);
   });
 
+  it("serves a privacy policy page", async () => {
+    const res = await call(new Request("https://x/privacy"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/html");
+    const html = await res.text();
+    expect(html).toContain("<title>privacy policy");
+    expect(html).toContain("phone number");
+    expect(html).toContain("30 days");
+    expect(html).toContain("railradar");
+    expect(html).toContain("deleting your data");
+    // casual, all-lowercase copy: no capitalised words in the visible text
+    const text = html.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ");
+    expect(text).not.toMatch(/[A-Z]/);
+  });
+
+  it("serves a terms of service page", async () => {
+    const res = await call(new Request("https://x/terms"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/html");
+    const html = await res.text();
+    expect(html).toContain("<title>terms of service");
+    expect(html).toContain("no guarantees");
+    expect(html).toContain("railradar");
+    expect(html).toContain('href="/privacy"');
+    const text = html.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ");
+    expect(text).not.toMatch(/[A-Z]/);
+  });
+
   it("other paths are 404", async () => {
     expect((await call(new Request("https://x/"))).status).toBe(404);
     expect((await call(new Request("https://x/webhook", { method: "PUT" }))).status).toBe(404);

@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "train-bot"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "d734fa0f-acc4-459a-8ef7-59bd4fae5801"
 migrations_dir = "migrations"
 
 [triggers]
@@ -23,3 +23,14 @@ ALERT_CHECK_INTERVAL_MINUTES = "30"
 ALERT_WINDOW_MINUTES = "180"
 MAX_ALERTS_PER_USER = "3"
 DRY_RUN = "false"
+
+# Persisted logs and traces in the Cloudflare dashboard (Workers & Pages > train-status-bot > Observability).
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+
+[observability.traces]
+enabled = true

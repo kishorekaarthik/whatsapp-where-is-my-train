@@ -13,7 +13,8 @@ const T0 = Date.parse("2026-12-13T10:00:00Z");
 
 const sub = (phone: string, over = {}) => ({
   phone, train: "12627", startDate: "2026-12-13", station: "HUP", lastAlertedDelay: 0,
-  expectedArrival: null, lastCheckedAt: null, expiresAt: T0 + 24 * H, ...over,
+  expectedArrival: null, lastCheckedAt: null, expiresAt: T0 + 24 * H,
+  stationName: null as string | null, platform: null as string | null, arrivalNotified: false, ...over,
 });
 
 describe("config", () => {
@@ -117,9 +118,13 @@ describe("subscriptions", () => {
     const [s] = (await activeSubscriptions(db(), T0)).filter((x) => x.phone === "91d");
     expect(s).toMatchObject(sub("91d"));
     expect(typeof s.id).toBe("number");
-    await updateSubscription(db(), s.id, { lastAlertedDelay: 30, lastCheckedAt: T0, expectedArrival: T0 + H });
+    await updateSubscription(db(), s.id, {
+      lastAlertedDelay: 30, lastCheckedAt: T0, expectedArrival: T0 + H, stationName: "Hindupur", platform: "2", arrivalNotified: true,
+    });
     const again = (await activeSubscriptions(db(), T0)).find((x) => x.id === s.id)!;
-    expect(again).toMatchObject({ lastAlertedDelay: 30, lastCheckedAt: T0, expectedArrival: T0 + H });
+    expect(again).toMatchObject({
+      lastAlertedDelay: 30, lastCheckedAt: T0, expectedArrival: T0 + H, stationName: "Hindupur", platform: "2", arrivalNotified: true,
+    });
     await deleteSubscription(db(), s.id);
     expect(await countSubscriptions(db(), "91d")).toBe(1);
     expect(await deleteSubscriptionsForUser(db(), "91d")).toBe(1);
@@ -135,5 +140,15 @@ describe("subscriptions", () => {
     expect(rows!.n).toBe(0);
     expect(await markProcessed(db(), "old-msg", T0)).toBe(true);
     expect(await cacheGet(db(), "old-cache", 10 * 24 * H, T0)).toBeNull();
+  });
+
+  it("cleanup removes users inactive for 30 days without alerts", async () => {
+    await touchUser(db(), "91old", T0 - 31 * 24 * H);
+    await touchUser(db(), "91recent", T0 - 5 * 24 * H);
+    await touchUser(db(), "91oldsub", T0 - 31 * 24 * H);
+    await addSubscription(db(), sub("91oldsub", { expiresAt: T0 + H }));
+    await cleanup(db(), T0);
+    const { results } = await db().prepare("SELECT phone FROM users WHERE phone IN ('91old','91recent','91oldsub') ORDER BY phone").all<{ phone: string }>();
+    expect(results.map((r) => r.phone)).toEqual(["91oldsub", "91recent"]);
   });
 });

@@ -12,20 +12,24 @@ cost.
 You send `12627 HUP` and get:
 
 ```
-12627 Karnataka Express
-Run started 13 Dec
+12627 karnataka express · started 13 dec
 
-Passed Oddarahalli (ORH) 6 min ago
-10.0 km to Makalidurga (MKL)
-Running 34 min late
+sbc ━●─────────────────────── ndls
+55 of 2393 km done
 
-Hindupur (HUP): expected 21:36, scheduled 21:06, PF 2
+just passed oddarahalli (orh), 6 min ago
+10 km to makalidurga (mkl)
+running 34 min late
 
-Updated 1 min ago
+your stop, hindupur (hup): around 21:36 instead of 21:06, pf 2
+
+updated a minute ago
 ```
 
-Replies are deliberately plain: no emojis, no filler, just the information,
-like a station enquiry display.
+Replies are casual, all lowercase and emoji-free, with a progress bar for the
+journey. Delays of 90 minutes or more get one short extra line ("good time for
+a chai."), always the same one for a given run. Before a train leaves, the reply
+shows its departure platform at the source station.
 
 ## Commands
 
@@ -49,15 +53,21 @@ that will reach you next. If the train is more than 8 hours away, it checks the
 current run and moves to the next day's run if the current one has already
 passed your station.
 
-### Late alerts
+### Alerts
 
-After `alert 12627 KPD`, a cron job checks the run every 30 minutes once it is
-within 3 hours of your station. It messages you only when the delay crosses a new
-30-minute step (30, 60, 90...), or if the run is cancelled. Alerts end when the
-train passes your station, when you send `stop`, or 24 hours after your last
-message. The 24-hour limit keeps every message inside WhatsApp's free service
-window. Sending the same alert again just refreshes it, and replying "ok" to an
-alert keeps it on.
+`alert 12627 KPD` sets up two kinds of message for that run:
+
+- **about 10 min away**: sent once, roughly 5 to 10 minutes before the train is
+  expected at your station, with the platform. The bot refreshes the prediction
+  about 40 minutes out, then times this message from it without another API call.
+- **delay got worse**: checked every 30 minutes in the last 3 hours before your
+  station. You get a message only when the delay crosses a new 30-minute step
+  (30, 60, 90...), or if the run is cancelled.
+
+Alerts end when the train passes your station, when you send `stop`, or 24 hours
+after your last message, which keeps every message inside WhatsApp's free
+service window. Sending the same alert again refreshes it, and replying "ok" to
+an alert keeps it on.
 
 ## Architecture
 
@@ -109,7 +119,7 @@ Requirements: Node 20+.
 ```sh
 npm install
 cp .dev.vars.example .dev.vars   # fill in RAILRADAR_API_KEY and a WHATSAPP_APP_SECRET
-npm test                         # 124 tests, run inside the Workers runtime
+npm test                         # 137 tests, run inside the Workers runtime
 npm run typecheck
 ```
 

@@ -93,6 +93,10 @@ export interface Subscription {
   expectedArrival: number | null;
   lastCheckedAt: number | null;
   expiresAt: number;
+  /** From the last check, for the "about 10 min away" message. */
+  stationName: string | null;
+  platform: string | null;
+  arrivalNotified: boolean;
 }
 
 interface SubRow {
@@ -105,6 +109,9 @@ interface SubRow {
   expected_arrival: number | null;
   last_checked_at: number | null;
   expires_at: number;
+  station_name: string | null;
+  platform: string | null;
+  arrival_notified: number;
 }
 
 const fromRow = (r: SubRow): Subscription => ({
@@ -117,6 +124,9 @@ const fromRow = (r: SubRow): Subscription => ({
   expectedArrival: r.expected_arrival,
   lastCheckedAt: r.last_checked_at,
   expiresAt: r.expires_at,
+  stationName: r.station_name,
+  platform: r.platform,
+  arrivalNotified: r.arrival_notified === 1,
 });
 
 const COLUMNS: Record<keyof Omit<Subscription, "id">, string> = {
@@ -128,15 +138,21 @@ const COLUMNS: Record<keyof Omit<Subscription, "id">, string> = {
   expectedArrival: "expected_arrival",
   lastCheckedAt: "last_checked_at",
   expiresAt: "expires_at",
+  stationName: "station_name",
+  platform: "platform",
+  arrivalNotified: "arrival_notified",
 };
 
 /** Adds an alert; if the same (phone, train, startDate, station) exists, refreshes its expiry. Returns true if new. */
 export async function addSubscription(db: D1Database, s: Omit<Subscription, "id">): Promise<boolean> {
   const res = await db
     .prepare(
-      "INSERT OR IGNORE INTO subscriptions (phone, train, start_date, station, last_alerted_delay, expected_arrival, last_checked_at, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT OR IGNORE INTO subscriptions (phone, train, start_date, station, last_alerted_delay, expected_arrival, last_checked_at, expires_at, created_at, station_name, platform, arrival_notified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
-    .bind(s.phone, s.train, s.startDate, s.station, s.lastAlertedDelay, s.expectedArrival, s.lastCheckedAt, s.expiresAt, Date.now())
+    .bind(
+      s.phone, s.train, s.startDate, s.station, s.lastAlertedDelay, s.expectedArrival, s.lastCheckedAt, s.expiresAt, Date.now(),
+      s.stationName, s.platform, s.arrivalNotified ? 1 : 0,
+    )
     .run();
   if (res.meta.changes > 0) return true;
   await db
@@ -175,7 +191,7 @@ export async function updateSubscription(db: D1Database, id: number, patch: Part
   const sets = keys.map((k) => `${COLUMNS[k]} = ?`).join(", ");
   await db
     .prepare(`UPDATE subscriptions SET ${sets} WHERE id = ?`)
-    .bind(...keys.map((k) => patch[k] ?? null), id)
+    .bind(...keys.map((k) => (typeof patch[k] === "boolean" ? (patch[k] ? 1 : 0) : (patch[k] ?? null))), id)
     .run();
 }
 
@@ -190,5 +206,8 @@ export async function cleanup(db: D1Database, now: number): Promise<void> {
     db.prepare("DELETE FROM processed_messages WHERE received_at < ?").bind(now - 2 * DAY),
     db.prepare("DELETE FROM api_cache WHERE fetched_at < ?").bind(now - DAY),
     db.prepare("DELETE FROM api_budget WHERE day < ?").bind(weekAgo),
+    db
+      .prepare("DELETE FROM users WHERE last_message_at < ? AND phone NOT IN (SELECT phone FROM subscriptions)")
+      .bind(now - 30 * DAY),
   ]);
 }
