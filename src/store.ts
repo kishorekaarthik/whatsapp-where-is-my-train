@@ -190,5 +190,8 @@ export async function cleanup(db: D1Database, now: number): Promise<void> {
     db.prepare("DELETE FROM processed_messages WHERE received_at < ?").bind(now - 2 * DAY),
     db.prepare("DELETE FROM api_cache WHERE fetched_at < ?").bind(now - DAY),
     db.prepare("DELETE FROM api_budget WHERE day < ?").bind(weekAgo),
+    db
+      .prepare("DELETE FROM users WHERE last_message_at < ? AND phone NOT IN (SELECT phone FROM subscriptions)")
+      .bind(now - 30 * DAY),
   ]);
 }

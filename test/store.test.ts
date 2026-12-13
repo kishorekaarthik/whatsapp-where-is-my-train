@@ -136,4 +136,14 @@ describe("subscriptions", () => {
     expect(await markProcessed(db(), "old-msg", T0)).toBe(true);
     expect(await cacheGet(db(), "old-cache", 10 * 24 * H, T0)).toBeNull();
   });
+
+  it("cleanup removes users inactive for 30 days without alerts", async () => {
+    await touchUser(db(), "91old", T0 - 31 * 24 * H);
+    await touchUser(db(), "91recent", T0 - 5 * 24 * H);
+    await touchUser(db(), "91oldsub", T0 - 31 * 24 * H);
+    await addSubscription(db(), sub("91oldsub", { expiresAt: T0 + H }));
+    await cleanup(db(), T0);
+    const { results } = await db().prepare("SELECT phone FROM users WHERE phone IN ('91old','91recent','91oldsub') ORDER BY phone").all<{ phone: string }>();
+    expect(results.map((r) => r.phone)).toEqual(["91oldsub", "91recent"]);
+  });
 });
