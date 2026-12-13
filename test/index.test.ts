@@ -63,11 +63,14 @@ describe("worker fetch", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("text/html");
     const html = await res.text();
-    expect(html).toContain("<title>Privacy Policy");
+    expect(html).toContain("<title>privacy policy");
     expect(html).toContain("phone number");
     expect(html).toContain("30 days");
-    expect(html).toContain("RailRadar");
-    expect(html).toContain("Data deletion");
+    expect(html).toContain("railradar");
+    expect(html).toContain("deleting your data");
+    // casual, all-lowercase copy: no capitalised words in the visible text
+    const text = html.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ");
+    expect(text).not.toMatch(/[A-Z]/);
   });
 
   it("other paths are 404", async () => {
