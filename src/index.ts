@@ -2,6 +2,7 @@ import { runAlertChecks } from "./alerts/check";
 import { config, type Env } from "./env";
 import { handleIncoming } from "./handle";
 import { PRIVACY_HTML } from "./privacy";
+import { TERMS_HTML } from "./terms";
 import { createRailRadar } from "./railradar/client";
 import { sendText } from "./whatsapp/client";
 import { parseIncoming, verifySignature } from "./whatsapp/webhook";
@@ -28,9 +29,8 @@ async function processPayload(env: Env, payload: unknown): Promise<void> {
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname === "/privacy" && req.method === "GET") {
-      return new Response(PRIVACY_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
-    }
+    const page = req.method === "GET" ? { "/privacy": PRIVACY_HTML, "/terms": TERMS_HTML }[url.pathname] : undefined;
+    if (page) return new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8" } });
     if (url.pathname !== "/webhook") return new Response("not found", { status: 404 });
 
     if (req.method === "GET") {
