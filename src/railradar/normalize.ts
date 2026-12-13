@@ -1,0 +1,102 @@
+// The only module that knows RailRadar's raw response shape.
+// See test/fixtures/README.md for the observed shape.
+import { RailRadarError, type LiveStatus, type RouteStop, type RunState, type StationBoard } from "./types";
+
+type Raw = Record<string, any>;
+
+const bad = (what: string) => new RailRadarError("UNAVAILABLE", `Unexpected RailRadar response: ${what}`);
+
+function time(v: unknown): number | null {
+  if (typeof v !== "string") return null;
+  const t = Date.parse(v);
+  return Number.isNaN(t) ? null : t;
+}
+
+function num(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+function dataOf(raw: unknown): Raw {
+  const data = (raw as Raw | null)?.data;
+  if (!data || typeof data !== "object") throw bad("missing data");
+  return data;
+}
+
+function runState(data: Raw): RunState {
+  const s = String(data.status ?? "").toLowerCase().replace(/_/g, "-");
+  if (s === "completed" || s === "arrived") return "completed";
+  if (s === "cancelled" || s === "canceled") return "cancelled";
+  if (s === "not-started" || s === "scheduled" || s === "upcoming") return "not_started";
+  if (!data.currentLocation) return "not_started";
+  return data.currentLocation.status === "at-station" ? "at_station" : "running";
+}
+
+function stop(r: Raw, delayMinutes: number): RouteStop {
+  const observed = r.provenance === "observed";
+  const passed = r.status === "departed";
+  const schedArr = time(r.scheduledArrival);
+  const schedDep = time(r.scheduledDeparture);
+  const arrField = time(r.actualArrival);
+  const actualArrival = observed ? arrField : null;
+  const actualDeparture = observed ? time(r.actualDeparture) : null;
+  const base = schedArr ?? schedDep;
+  const expectedArrival = arrField ?? (base === null ? null : base + (passed ? 0 : delayMinutes) * 60_000);
+  return {
+    stationCode: String(r.stationCode),
+    stationName: String(r.stationName ?? r.stationCode),
+    distanceKm: num(r.distance) ?? 0,
+    isHalt: Boolean(r.isHalt),
+    passed,
+    scheduledArrival: schedArr,
+    scheduledDeparture: schedDep,
+    actualArrival,
+    actualDeparture,
+    expectedArrival,
+    platform: r.platform ? String(r.platform) : null,
+  };
+}
+
+export function normalizeLive(raw: unknown): LiveStatus {
+  const data = dataOf(raw);
+  if (!data.trainNumber || !Array.isArray(data.route) || typeof data.startDate !== "string") {
+    throw bad("missing train fields");
+  }
+  const delayMinutes = num(data.delayMinutes) ?? num(data.currentLocation?.delayMinutes) ?? 0;
+  const loc = data.currentLocation;
+  const route = data.route.map((r: Raw) => stop(r, delayMinutes)).sort((a: RouteStop, b: RouteStop) => a.distanceKm - b.distanceKm);
+  return {
+    trainNumber: String(data.trainNumber),
+    trainName: String(data.trainName ?? data.train?.name ?? ""),
+    startDate: data.startDate.slice(0, 10),
+    state: runState(data),
+    delayMinutes,
+    lastUpdatedAt: time(data.lastUpdatedAt),
+    current: loc
+      ? {
+          stationCode: String(loc.stationCode),
+          stationName: String(loc.stationName ?? loc.stationCode),
+          distanceFromOriginKm: num(loc.distanceFromOriginKm) ?? 0,
+          distanceFromLastStationKm: num(loc.distanceFromLastStationKm) ?? 0,
+          speedKmh: num(loc.speedKmh),
+        }
+      : null,
+    route,
+  };
+}
+
+export function normalizeBoard(raw: unknown): StationBoard {
+  const data = dataOf(raw);
+  if (!data.station?.code || !Array.isArray(data.trains)) throw bad("missing board fields");
+  return {
+    stationCode: String(data.station.code),
+    stationName: String(data.station.name ?? data.station.code),
+    trains: data.trains
+      .filter((t: Raw) => t?.train?.number && typeof t?.live?.startDate === "string")
+      .map((t: Raw) => ({
+        trainNumber: String(t.train.number),
+        startDate: t.live.startDate.slice(0, 10),
+        expectedArrival: time(t.live.expectedArrivalTime),
+        type: String(t.live.type ?? ""),
+      })),
+  };
+}
