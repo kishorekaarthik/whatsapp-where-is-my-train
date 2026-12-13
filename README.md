@@ -12,20 +12,24 @@ cost.
 You send `12627 HUP` and get:
 
 ```
-12627 Karnataka Express
-Run started 13 Dec
+12627 karnataka express · started 13 dec
 
-Passed Oddarahalli (ORH) 6 min ago
-10.0 km to Makalidurga (MKL)
-Running 34 min late
+sbc ━●─────────────────────── ndls
+55 of 2393 km done
 
-Hindupur (HUP): expected 21:36, scheduled 21:06, PF 2
+just passed oddarahalli (orh), 6 min ago
+10 km to makalidurga (mkl)
+running 34 min late
 
-Updated 1 min ago
+your stop, hindupur (hup): around 21:36 instead of 21:06, pf 2
+
+updated a minute ago
 ```
 
-Replies are deliberately plain: no emojis, no filler, just the information,
-like a station enquiry display.
+Replies are casual, all lowercase and emoji-free, with a progress bar for the
+journey. Delays of 90 minutes or more get one short extra line ("good time for
+a chai."), always the same one for a given run. Before a train leaves, the reply
+shows its departure platform at the source station.
 
 ## Commands
 
@@ -109,7 +113,7 @@ Requirements: Node 20+.
 ```sh
 npm install
 cp .dev.vars.example .dev.vars   # fill in RAILRADAR_API_KEY and a WHATSAPP_APP_SECRET
-npm test                         # 124 tests, run inside the Workers runtime
+npm test                         # 131 tests, run inside the Workers runtime
 npm run typecheck
 ```
 

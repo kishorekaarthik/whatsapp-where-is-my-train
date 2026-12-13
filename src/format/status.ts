@@ -1,101 +1,187 @@
 import type { LiveStatus, RouteStop } from "../railradar/types";
 import { istDayLabel, istTime } from "../time";
 
-const MIN = 60_000;
+// Replies are lowercase, casual and emoji-free (owner's choice).
 
-const label = (s: { stationName: string; stationCode: string }) => `${s.stationName} (${s.stationCode})`;
+const MIN = 60_000;
+const BAR_WIDTH = 25;
+
+const lc = (s: string) => s.toLowerCase();
+const label = (s: { stationName: string; stationCode: string }) => `${lc(s.stationName)} (${lc(s.stationCode)})`;
+
+/** 45 -> "45 min", 80 -> "1 h 20 min", 60 -> "1 h". */
+export function duration(mins: number): string {
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
 
 function ago(ms: number): string {
   const mins = Math.max(0, Math.floor(ms / MIN));
-  if (mins < 60) return `${mins} min ago`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m ? `${h} h ${m} min ago` : `${h} h ago`;
+  return mins === 0 ? "a moment ago" : `${duration(mins)} ago`;
 }
 
-export function delayLine(delayMinutes: number): string {
-  return delayMinutes > 0 ? `Running ${delayMinutes} min late` : "Running on time";
+/** Under 20 km: one decimal (dropping ".0"); otherwise whole km. */
+function km(d: number): string {
+  return d < 20 ? d.toFixed(1).replace(/\.0$/, "") : String(Math.round(d));
 }
 
-function positionLines(live: LiveStatus, now: number): string[] {
+/** "sbc ━━━━●──────── ndls": 25 characters between the codes. */
+export function journeyBar(from: string, to: string, progress: number): string {
+  const p = Math.min(1, Math.max(0, progress));
+  const done = Math.round(p * (BAR_WIDTH - 1));
+  return `${from} ${"━".repeat(done)}●${"─".repeat(BAR_WIDTH - 1 - done)} ${to}`;
+}
+
+const QUIPS = [
+  "might be worth grabbing a meal first.",
+  "not your day, sorry.",
+  "maybe pack a book.",
+  "the train's taking its time today.",
+  "good time for a chai.",
+  "might want to tell people you'll be late.",
+];
+
+const QUIP_FROM_MIN = 90;
+
+function quipFor(train: string, startDate: string): string {
+  let h = 0;
+  for (const c of train + startDate) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return QUIPS[h % QUIPS.length];
+}
+
+/** "running 25 min late"; from 90 min adds one short line, the same one for the whole run. */
+export function lateLine(delayMinutes: number, train: string, startDate: string): string {
+  if (delayMinutes <= 0) return "running on time, nice";
+  const base = `running ${duration(delayMinutes)} late`;
+  return delayMinutes >= QUIP_FROM_MIN ? `${base}. ${quipFor(train, startDate)}` : base;
+}
+
+function header(live: LiveStatus): string {
+  const name = `${live.trainNumber} ${lc(live.trainName)}`.trim();
+  const day = istDayLabel(live.startDate).toLowerCase();
+  if (live.state === "cancelled") return `${name} · ${day}`;
+  return `${name} · ${live.state === "not_started" ? "starts" : "started"} ${day}`;
+}
+
+function position(live: LiveStatus): number {
   const cur = live.current;
-  if (!cur) return [];
+  if (!cur) return 0;
   const here = live.route.find((r) => r.stationCode === cur.stationCode);
-  if (live.state === "at_station") {
-    return [`At ${label(cur)}${here?.platform ? `, PF ${here.platform}` : ""}`];
+  // distanceFromOriginKm may be the live position or the last station's km; take whichever is further.
+  return Math.max(cur.distanceFromOriginKm, (here?.distanceKm ?? 0) + cur.distanceFromLastStationKm);
+}
+
+function barLines(live: LiveStatus): string[] {
+  const src = live.route[0];
+  const dest = live.route.at(-1);
+  if (!src || !dest) return [];
+  const bar = (p: number) => journeyBar(lc(src.stationCode), lc(dest.stationCode), p);
+  const total = dest.distanceKm;
+  switch (live.state) {
+    case "cancelled":
+      return [];
+    case "not_started":
+      return [bar(0), "hasn't left yet"];
+    case "completed":
+      return [bar(1)];
+    default: {
+      const pos = Math.min(position(live), total);
+      return [bar(total > 0 ? pos / total : 0), `${Math.round(pos)} of ${Math.round(total)} km done`];
+    }
   }
-  const lines: string[] = [];
+}
+
+function movingLines(live: LiveStatus, now: number): string[] {
+  const cur = live.current;
+  if (!cur) return [lateLine(live.delayMinutes, live.trainNumber, live.startDate)];
+  const here = live.route.find((r) => r.stationCode === cur.stationCode);
+  const late = lateLine(live.delayMinutes, live.trainNumber, live.startDate);
+
+  if (live.state === "at_station") {
+    return [`standing at ${label(cur)} right now${here?.platform ? `, pf ${here.platform}` : ""}`, late];
+  }
+
   const past = cur.distanceFromLastStationKm >= 0.1 ? `, now ${cur.distanceFromLastStationKm.toFixed(1)} km past it` : "";
   const passedAt = here ? (here.actualDeparture ?? here.actualArrival) : null;
-  lines.push(passedAt !== null ? `Passed ${label(cur)} ${ago(now - passedAt)}${past}` : `Last passed ${label(cur)}${past}`);
+  const lines = [passedAt !== null ? `just passed ${label(cur)}, ${ago(now - passedAt)}${past}` : `last passed ${label(cur)}${past}`];
 
-  // distanceFromOriginKm may be the live position or the last station's km; take whichever is further.
-  const position = Math.max(cur.distanceFromOriginKm, (here?.distanceKm ?? 0) + cur.distanceFromLastStationKm);
-  const next = live.route.find((r) => r.distanceKm > position);
+  const pos = position(live);
+  const next = live.route.find((r) => r.distanceKm > pos);
   if (next) {
-    const speed = cur.speedKmh && cur.speedKmh > 0 ? `, moving at ${Math.round(cur.speedKmh)} km/h` : "";
-    lines.push(`${(next.distanceKm - position).toFixed(1)} km to ${label(next)}${speed}`);
+    const speed = cur.speedKmh && cur.speedKmh > 0 ? `, doing ${Math.round(cur.speedKmh)} km/h` : "";
+    lines.push(`${km(next.distanceKm - pos)} km to ${label(next)}${speed}`);
   }
+  lines.push(late);
   return lines;
 }
 
 function bodyLines(live: LiveStatus, now: number): string[] {
   switch (live.state) {
     case "cancelled":
-      return ["This run is cancelled"];
+      return ["this run's cancelled. sorry, check other trains or another date."];
     case "not_started": {
       const src = live.route[0];
-      const dep = src?.scheduledDeparture;
-      return src && dep !== null ? [`Not started yet. Departs ${label(src)} at ${istTime(dep)}`] : ["Not started yet"];
+      const dep = src?.scheduledDeparture ?? null;
+      const leaves = src && dep !== null ? [`leaves ${label(src)} at ${istTime(dep)}${src.platform ? ` from pf ${src.platform}` : ""}`] : [];
+      const delay =
+        live.delayMinutes > 0 ? `looks like it'll leave about ${duration(live.delayMinutes)} late` : "nothing's moved so far, looks on time";
+      return [...leaves, delay];
     }
     case "completed": {
       const dest = live.route.at(-1);
       const at = dest ? (dest.actualArrival ?? dest.expectedArrival) : null;
-      return dest && at !== null ? [`Reached ${label(dest)} at ${istTime(at)}`] : ["Reached destination"];
+      return dest && at !== null ? [`reached ${label(dest)} at ${istTime(at)}. all done.`] : ["reached the last stop. all done."];
     }
     default:
-      return [...positionLines(live, now), delayLine(live.delayMinutes)];
+      return movingLines(live, now);
   }
 }
 
-/** "Katpadi (KPD): expected 07:42, scheduled 07:17, PF 2", or null if the station isn't on the route. */
+/** "your stop, katpadi (kpd): around 07:42 instead of 07:17, pf 2", or null if not on the route. */
 export function stationLine(live: LiveStatus, code: string): string | null {
   const s: RouteStop | undefined = live.route.find((r) => r.stationCode === code);
   if (!s) return null;
+  const head = `your stop, ${label(s)}:`;
   if (s.passed) {
     const t = s.actualDeparture ?? s.actualArrival ?? s.expectedArrival;
-    return t !== null ? `${label(s)}: departed ${istTime(t)}` : `${label(s)}: departed`;
+    return t !== null ? `${head} already left at ${istTime(t)}` : `${head} already left`;
   }
-  const parts: string[] = [];
-  if (s.expectedArrival !== null) parts.push(`expected ${istTime(s.expectedArrival)}`);
+  const exp = s.expectedArrival !== null ? istTime(s.expectedArrival) : null;
   const sched = s.scheduledArrival ?? s.scheduledDeparture;
-  if (sched !== null) parts.push(`scheduled ${istTime(sched)}`);
-  if (s.platform) parts.push(`PF ${s.platform}`);
-  return parts.length ? `${label(s)}: ${parts.join(", ")}` : label(s);
+  const schedT = sched !== null ? istTime(sched) : null;
+  let when: string;
+  if (exp && schedT) when = exp === schedT ? `on time at ${exp}` : `around ${exp} instead of ${schedT}`;
+  else if (exp) when = `around ${exp}`;
+  else if (schedT) when = `scheduled ${schedT}`;
+  else when = "time not known yet";
+  return `${head} ${when}${s.platform ? `, pf ${s.platform}` : ""}`;
 }
 
 function updatedLine(lastUpdatedAt: number | null, now: number): string | null {
   if (lastUpdatedAt === null) return null;
   const age = now - lastUpdatedAt;
-  if (age < MIN) return "Updated just now";
-  if (age < 60 * MIN) return `Updated ${Math.floor(age / MIN)} min ago`;
-  return `Updated ${Math.floor(age / (60 * MIN))} h ago`;
+  if (age < MIN) return "updated just now";
+  if (age < 2 * MIN) return "updated a minute ago";
+  if (age < 60 * MIN) return `updated ${Math.floor(age / MIN)} min ago`;
+  return `updated ${Math.floor(age / (60 * MIN))} h ago`;
 }
 
-/** `hint`: add a line suggesting a station code (for number-only queries). */
+/** `hint`: suggest adding a station code (number-only queries). */
 export function formatStatus(live: LiveStatus, opts: { station?: string; now: number; hint?: boolean }): string {
-  const blocks: string[][] = [
-    [`${live.trainNumber} ${live.trainName}`.trim(), `Run started ${istDayLabel(live.startDate)}`],
-    bodyLines(live, opts.now),
-  ];
+  const blocks: string[][] = [[header(live)], barLines(live), bodyLines(live, opts.now)];
   if (opts.station && live.state !== "cancelled") {
     const line = stationLine(live, opts.station);
     if (line) blocks.push([line]);
   }
-  const updated = live.state === "completed" ? null : updatedLine(live.lastUpdatedAt, opts.now);
+  const updated = live.state === "completed" || live.state === "cancelled" ? null : updatedLine(live.lastUpdatedAt, opts.now);
   if (updated) blocks.push([updated]);
   if (opts.hint) {
-    blocks.push([`Send ${live.trainNumber} with your station code (e.g. ${live.trainNumber} KPD) for the run coming to you.`]);
+    blocks.push([`send ${live.trainNumber} with your station code (like ${live.trainNumber} kpd) to get the run coming to you`]);
   }
-  return blocks.map((b) => b.join("\n")).join("\n\n");
+  return blocks
+    .filter((b) => b.length)
+    .map((b) => b.join("\n"))
+    .join("\n\n");
 }
