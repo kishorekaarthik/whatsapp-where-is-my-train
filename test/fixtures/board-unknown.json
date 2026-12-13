@@ -1,0 +1,14 @@
+{
+  "status": 404,
+  "body": {
+    "success": false,
+    "error": {
+      "code": "STATION_NOT_FOUND",
+      "message": "Station ZZZZ not found"
+    },
+    "meta": {
+      "timestamp": "2026-12-13T21:03:41+05:30",
+      "traceId": "b233cb66-58e3-4995-b067-39da92b53e24"
+    }
+  }
+}

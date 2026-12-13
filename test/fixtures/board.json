@@ -1,0 +1,1517 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": {
+      "station": {
+        "code": "KPD",
+        "name": "Katpadi Jn",
+        "city": "Vellore",
+        "elevation_m": 215,
+        "lat": 12.97218,
+        "lng": 79.13814
+      },
+      "window": {
+        "from": "19:03",
+        "to": "05:03",
+        "hoursBack": 2,
+        "hoursAhead": 8
+      },
+      "trains": [
+        {
+          "train": {
+            "number": "12512",
+            "name": "Gorakhpur Rapti Sagar SF Express",
+            "type": "Superfast Express",
+            "source": "TVCN",
+            "destination": "GKP",
+            "runDays": [
+              "tue",
+              "wed",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 130,
+            "arrival": "20:50",
+            "departure": "20:55",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 771.8,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "at-station",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T20:57:00+05:30",
+            "expectedDepartureTime": "2026-12-13T21:02:00+05:30",
+            "delayMinutes": 7
+          }
+        },
+        {
+          "train": {
+            "number": "12623",
+            "name": "Thiruvananthapuram Central Mail",
+            "type": "Superfast Express",
+            "source": "MAS",
+            "destination": "TVC",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 42,
+            "arrival": "21:13",
+            "departure": "21:15",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 129.8,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T21:19:00+05:30",
+            "expectedDepartureTime": "2026-12-13T21:21:00+05:30",
+            "delayMinutes": 6
+          }
+        },
+        {
+          "train": {
+            "number": "20630",
+            "name": "Sabari Superfast Express",
+            "type": "Superfast Express",
+            "source": "TVC",
+            "destination": "SC",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 131,
+            "arrival": "21:10",
+            "departure": "21:15",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 793.3,
+            "isHalt": true,
+            "platform": "3"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T21:28:00+05:30",
+            "expectedDepartureTime": "2026-12-13T21:33:00+05:30",
+            "delayMinutes": 18
+          }
+        },
+        {
+          "train": {
+            "number": "66033",
+            "name": "Chennai Beach - Tiruvannamalai MEMU",
+            "type": "MEMU",
+            "source": "MSB",
+            "destination": "TNM",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 43,
+            "arrival": "21:18",
+            "departure": "21:20",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 131.3,
+            "isHalt": true,
+            "platform": "4"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T21:34:00+05:30",
+            "expectedDepartureTime": "2026-12-13T21:36:00+05:30",
+            "delayMinutes": 16
+          }
+        },
+        {
+          "train": {
+            "number": "12601",
+            "name": "Mangaluru Central Mail",
+            "type": "Superfast Express",
+            "source": "MAS",
+            "destination": "MAQ",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 42,
+            "arrival": "22:13",
+            "departure": "22:15",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 129.8,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T22:20:00+05:30",
+            "expectedDepartureTime": "2026-12-13T22:22:00+05:30",
+            "delayMinutes": 7
+          }
+        },
+        {
+          "train": {
+            "number": "22639",
+            "name": "Alappuzha SF Express",
+            "type": "Superfast Express",
+            "source": "MAS",
+            "destination": "ALLP",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 42,
+            "arrival": "22:43",
+            "departure": "22:45",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 129.8,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T22:43:00+05:30",
+            "expectedDepartureTime": "2026-12-13T22:45:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "12671",
+            "name": "Nilgiri SF Express",
+            "type": "Superfast Express",
+            "source": "MAS",
+            "destination": "MTP",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 42,
+            "arrival": "22:53",
+            "departure": "22:55",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 129.8,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T22:53:00+05:30",
+            "expectedDepartureTime": "2026-12-13T22:55:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "66057",
+            "name": "Arakkonam - Katpadi MEMU",
+            "type": "MEMU",
+            "source": "AJJ",
+            "destination": "KPD",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 13,
+            "arrival": "22:55",
+            "departure": null,
+            "day": 1,
+            "departureDay": 1,
+            "distance": 61,
+            "isHalt": true,
+            "platform": "4"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T22:55:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "66026",
+            "name": "Villupuram - Katpadi MEMU",
+            "type": "MEMU",
+            "source": "VM",
+            "destination": "KPD",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 23,
+            "arrival": "23:00",
+            "departure": null,
+            "day": 1,
+            "departureDay": 1,
+            "distance": 160.5,
+            "isHalt": true,
+            "platform": "4"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T23:15:00+05:30",
+            "delayMinutes": 15
+          }
+        },
+        {
+          "train": {
+            "number": "22716",
+            "name": "Kacheguda Weekly Superfast Express",
+            "type": "Superfast Express",
+            "source": "MDU",
+            "destination": "KCG",
+            "runDays": [
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 84,
+            "arrival": "23:00",
+            "departure": "23:05",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 561.7,
+            "isHalt": true,
+            "platform": "4"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T23:21:00+05:30",
+            "expectedDepartureTime": "2026-12-13T23:26:00+05:30",
+            "delayMinutes": 21
+          }
+        },
+        {
+          "train": {
+            "number": "16021",
+            "name": "Kaveri Express",
+            "type": "Mail/Express",
+            "source": "MAS",
+            "destination": "AP",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 42,
+            "arrival": "23:23",
+            "departure": "23:25",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 129.8,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T23:23:00+05:30",
+            "expectedDepartureTime": "2026-12-13T23:25:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "16524",
+            "name": "SMVT Bengaluru Express",
+            "type": "Mail/Express",
+            "source": "BLGT",
+            "destination": "SMVB",
+            "runDays": [
+              "sat"
+            ]
+          },
+          "stop": {
+            "sequence": 397,
+            "arrival": "22:15",
+            "departure": "22:20",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 2198.2,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-12",
+            "expectedArrivalTime": "2026-12-13T23:27:00+05:30",
+            "expectedDepartureTime": "2026-12-13T23:32:00+05:30",
+            "delayMinutes": 72
+          }
+        },
+        {
+          "train": {
+            "number": "22651",
+            "name": "Palakkad Jn. SF Express",
+            "type": "Superfast Express",
+            "source": "MAS",
+            "destination": "PGT",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 42,
+            "arrival": "23:28",
+            "departure": "23:30",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 129.8,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T23:28:00+05:30",
+            "expectedDepartureTime": "2026-12-13T23:30:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "16220",
+            "name": "Chamarajanagar Express",
+            "type": "Mail/Express",
+            "source": "TPTY",
+            "destination": "CMNR",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 14,
+            "arrival": "23:33",
+            "departure": "23:35",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 104.8,
+            "isHalt": true,
+            "platform": "3"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T23:33:00+05:30",
+            "expectedDepartureTime": "2026-12-13T23:35:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "12673",
+            "name": "Cheran SF Express",
+            "type": "Superfast Express",
+            "source": "MAS",
+            "destination": "CBE",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 42,
+            "arrival": "23:43",
+            "departure": "23:45",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 129.8,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T23:43:00+05:30",
+            "expectedDepartureTime": "2026-12-13T23:45:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "67209",
+            "name": "Tirupati - Katpadi MEMU",
+            "type": "MEMU",
+            "source": "TPTY",
+            "destination": "KPD",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 14,
+            "arrival": "22:20",
+            "departure": null,
+            "day": 1,
+            "departureDay": 1,
+            "distance": 104.8,
+            "isHalt": true,
+            "platform": "3"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-13T23:57:00+05:30",
+            "delayMinutes": 97
+          }
+        },
+        {
+          "train": {
+            "number": "20601",
+            "name": "Bodinayakkanur SF Express",
+            "type": "Superfast Express",
+            "source": "MAS",
+            "destination": "BDNK",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 42,
+            "arrival": "00:08",
+            "departure": "00:10",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 129.8,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T00:08:00+05:30",
+            "expectedDepartureTime": "2026-12-14T00:10:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "12657",
+            "name": "KSR Bengaluru SF Mail",
+            "type": "Superfast Express",
+            "source": "MAS",
+            "destination": "SBC",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 42,
+            "arrival": "00:33",
+            "departure": "00:35",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 129.8,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T00:33:00+05:30",
+            "expectedDepartureTime": "2026-12-14T00:35:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "22649",
+            "name": "Yercaud SF Express",
+            "type": "Superfast Express",
+            "source": "MAS",
+            "destination": "ED",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 42,
+            "arrival": "00:53",
+            "departure": "00:55",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 129.8,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T00:53:00+05:30",
+            "expectedDepartureTime": "2026-12-14T00:55:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "11006",
+            "name": "Dadar CHALUKYA EXPRESS",
+            "type": "Mail/Express",
+            "source": "PDY",
+            "destination": "DR",
+            "runDays": [
+              "tue",
+              "wed",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 27,
+            "arrival": "01:05",
+            "departure": "01:25",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 198.2,
+            "isHalt": true,
+            "platform": "5"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T01:05:00+05:30",
+            "expectedDepartureTime": "2026-12-14T01:25:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "07181",
+            "name": "Charlapalli Special Fare Sabarimala Special",
+            "type": "Train on Demand",
+            "source": "QLN",
+            "destination": "CHZ",
+            "runDays": [
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 110,
+            "arrival": "01:00",
+            "departure": "01:10",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 715.5,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T01:08:00+05:30",
+            "expectedDepartureTime": "2026-12-14T01:18:00+05:30",
+            "delayMinutes": 8
+          }
+        },
+        {
+          "train": {
+            "number": "16219",
+            "name": "Tirupati Express",
+            "type": "Mail/Express",
+            "source": "CMNR",
+            "destination": "TPTY",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 71,
+            "arrival": "01:15",
+            "departure": "01:20",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 427.4,
+            "isHalt": true,
+            "platform": "4"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T01:20:00+05:30",
+            "expectedDepartureTime": "2026-12-14T01:25:00+05:30",
+            "delayMinutes": 5
+          }
+        },
+        {
+          "train": {
+            "number": "22652",
+            "name": "MGR Chennai Central SF Express",
+            "type": "Superfast Express",
+            "source": "PGT",
+            "destination": "MAS",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 65,
+            "arrival": "01:18",
+            "departure": "01:20",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 543.2,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T01:31:00+05:30",
+            "expectedDepartureTime": "2026-12-14T01:33:00+05:30",
+            "delayMinutes": 13
+          }
+        },
+        {
+          "train": {
+            "number": "12658",
+            "name": "MGR Chennai Central SF Mail",
+            "type": "Superfast Express",
+            "source": "SBC",
+            "destination": "MAS",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 37,
+            "arrival": "01:58",
+            "departure": "02:00",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 229.3,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T01:58:00+05:30",
+            "expectedDepartureTime": "2026-12-14T02:00:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "22650",
+            "name": "Yercaud SF Express",
+            "type": "Superfast Express",
+            "source": "ED",
+            "destination": "MAS",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 39,
+            "arrival": "02:03",
+            "departure": "02:05",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 265.3,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T02:03:00+05:30",
+            "expectedDepartureTime": "2026-12-14T02:05:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "16382",
+            "name": "Pune Express",
+            "type": "Mail/Express",
+            "source": "CAPE",
+            "destination": "PUNE",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 146,
+            "arrival": "02:05",
+            "departure": "02:10",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 880,
+            "isHalt": true,
+            "platform": "5"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T02:10:00+05:30",
+            "expectedDepartureTime": "2026-12-14T02:15:00+05:30",
+            "delayMinutes": 5
+          }
+        },
+        {
+          "train": {
+            "number": "12625",
+            "name": "Kerala Express",
+            "type": "Superfast Express",
+            "source": "TVC",
+            "destination": "NDLS",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 131,
+            "arrival": "02:50",
+            "departure": "02:55",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 793.3,
+            "isHalt": true,
+            "platform": "4"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T03:01:00+05:30",
+            "expectedDepartureTime": "2026-12-14T03:06:00+05:30",
+            "delayMinutes": 11
+          }
+        },
+        {
+          "train": {
+            "number": "15627",
+            "name": "Silchar Express",
+            "type": "Mail/Express",
+            "source": "CBE",
+            "destination": "SCL",
+            "runDays": [
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 54,
+            "arrival": "03:10",
+            "departure": "03:25",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 366,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T03:10:00+05:30",
+            "expectedDepartureTime": "2026-12-14T03:25:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "22640",
+            "name": "MGR Chennai Central SF Express",
+            "type": "Superfast Express",
+            "source": "ALLP",
+            "destination": "MAS",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 102,
+            "arrival": "03:03",
+            "departure": "03:05",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 629.9,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T03:41:00+05:30",
+            "expectedDepartureTime": "2026-12-14T03:43:00+05:30",
+            "delayMinutes": 38
+          }
+        },
+        {
+          "train": {
+            "number": "13351",
+            "name": "Alappuzha Express",
+            "type": "Mail/Express",
+            "source": "DHN",
+            "destination": "ALLP",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 310,
+            "arrival": "01:30",
+            "departure": "01:35",
+            "day": 3,
+            "departureDay": 3,
+            "distance": 1907,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-12",
+            "expectedArrivalTime": "2026-12-14T03:47:00+05:30",
+            "expectedDepartureTime": "2026-12-14T03:52:00+05:30",
+            "delayMinutes": 137
+          }
+        },
+        {
+          "train": {
+            "number": "22366",
+            "name": "Danapur SF Express",
+            "type": "Superfast Express",
+            "source": "SMVB",
+            "destination": "DNR",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 34,
+            "arrival": "03:50",
+            "departure": "04:00",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 220,
+            "isHalt": true,
+            "platform": "3"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T03:50:00+05:30",
+            "expectedDepartureTime": "2026-12-14T04:00:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "12672",
+            "name": "Nilgiri SF Express",
+            "type": "Superfast Express",
+            "source": "MTP",
+            "destination": "MAS",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 59,
+            "arrival": "03:53",
+            "departure": "03:55",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 401.7,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T03:53:00+05:30",
+            "expectedDepartureTime": "2026-12-14T03:55:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "16022",
+            "name": "Kaveri Express",
+            "type": "Mail/Express",
+            "source": "AP",
+            "destination": "MAS",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 60,
+            "arrival": "03:58",
+            "departure": "04:00",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 372.2,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T03:59:00+05:30",
+            "expectedDepartureTime": "2026-12-14T04:01:00+05:30",
+            "delayMinutes": 1
+          }
+        },
+        {
+          "train": {
+            "number": "20629",
+            "name": "Sabari Superfast Express",
+            "type": "Superfast Express",
+            "source": "SC",
+            "destination": "TVC",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 111,
+            "arrival": "03:35",
+            "departure": "03:40",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 767.3,
+            "isHalt": true,
+            "platform": "4"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T04:06:00+05:30",
+            "expectedDepartureTime": "2026-12-14T04:11:00+05:30",
+            "delayMinutes": 31
+          }
+        },
+        {
+          "train": {
+            "number": "12602",
+            "name": "MGR Chennai Central Mail",
+            "type": "Superfast Express",
+            "source": "MAQ",
+            "destination": "MAS",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 122,
+            "arrival": "03:43",
+            "departure": "03:45",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 760.3,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T04:09:00+05:30",
+            "expectedDepartureTime": "2026-12-14T04:11:00+05:30",
+            "delayMinutes": 26
+          }
+        },
+        {
+          "train": {
+            "number": "12674",
+            "name": "Cheran SF Express",
+            "type": "Superfast Express",
+            "source": "CBE",
+            "destination": "MAS",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 54,
+            "arrival": "04:23",
+            "departure": "04:25",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 366,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T04:23:00+05:30",
+            "expectedDepartureTime": "2026-12-14T04:25:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "12845",
+            "name": "SMVT Bengaluru SF Express",
+            "type": "Superfast Express",
+            "source": "BBS",
+            "destination": "SMVB",
+            "runDays": [
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 194,
+            "arrival": "04:15",
+            "departure": "04:20",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 1285.9,
+            "isHalt": true,
+            "platform": "3"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-13",
+            "expectedArrivalTime": "2026-12-14T04:29:00+05:30",
+            "expectedDepartureTime": "2026-12-14T04:34:00+05:30",
+            "delayMinutes": 14
+          }
+        },
+        {
+          "train": {
+            "number": "66058",
+            "name": "Katpadi - Arakkonam MEMU",
+            "type": "MEMU",
+            "source": "KPD",
+            "destination": "AJJ",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 1,
+            "arrival": null,
+            "departure": "04:30",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 0,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-14",
+            "expectedDepartureTime": "2026-12-14T04:30:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "18637",
+            "name": "SMVT Bengaluru Weekly Express",
+            "type": "Mail/Express",
+            "source": "HTE",
+            "destination": "SMVB",
+            "runDays": [
+              "sat"
+            ]
+          },
+          "stop": {
+            "sequence": 231,
+            "arrival": "23:05",
+            "departure": "23:10",
+            "day": 2,
+            "departureDay": 2,
+            "distance": 1665.8,
+            "isHalt": true,
+            "platform": "3"
+          },
+          "live": {
+            "type": "cancelled",
+            "startDate": "2026-12-12",
+            "expectedArrivalTime": "2026-12-13T23:05:00+05:30",
+            "expectedDepartureTime": "2026-12-13T23:10:00+05:30"
+          }
+        },
+        {
+          "train": {
+            "number": "22647",
+            "name": "Thiruvananthapuram North SF Express",
+            "type": "Superfast Express",
+            "source": "KRBA",
+            "destination": "TVCN",
+            "runDays": [
+              "wed",
+              "sat"
+            ]
+          },
+          "stop": {
+            "sequence": 282,
+            "arrival": "01:05",
+            "departure": "01:10",
+            "day": 3,
+            "departureDay": 3,
+            "distance": 1725.2,
+            "isHalt": true,
+            "platform": "1"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-12",
+            "expectedArrivalTime": "2026-12-14T04:49:00+05:30",
+            "expectedDepartureTime": "2026-12-14T04:54:00+05:30",
+            "delayMinutes": 224
+          }
+        },
+        {
+          "train": {
+            "number": "66028",
+            "name": "Tirupati - Katpadi MEMU",
+            "type": "MEMU",
+            "source": "TPTY",
+            "destination": "KPD",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 14,
+            "arrival": "05:00",
+            "departure": null,
+            "day": 1,
+            "departureDay": 1,
+            "distance": 104.8,
+            "isHalt": true,
+            "platform": "4"
+          },
+          "live": {
+            "type": "not-started",
+            "startDate": "2026-12-14",
+            "expectedArrivalTime": "2026-12-14T05:00:00+05:30",
+            "delayMinutes": 0
+          }
+        },
+        {
+          "train": {
+            "number": "12863",
+            "name": "SMVT Bengaluru SF Express",
+            "type": "Superfast Express",
+            "source": "HWH",
+            "destination": "SMVB",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 286,
+            "arrival": "02:45",
+            "departure": "02:50",
+            "day": 3,
+            "departureDay": 3,
+            "distance": 1723.2,
+            "isHalt": true,
+            "platform": "3"
+          },
+          "live": {
+            "type": "upcoming",
+            "startDate": "2026-12-12",
+            "expectedArrivalTime": "2026-12-14T05:22:00+05:30",
+            "expectedDepartureTime": "2026-12-14T05:27:00+05:30",
+            "delayMinutes": 157
+          }
+        },
+        {
+          "train": {
+            "number": "16870",
+            "name": "Tirupati MEMU Express",
+            "type": "MEMU",
+            "source": "VM",
+            "destination": "TPTY",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 23,
+            "arrival": "20:35",
+            "departure": "20:40",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 160.5,
+            "isHalt": true,
+            "platform": "4"
+          },
+          "live": {
+            "type": "departed",
+            "startDate": "2026-12-13",
+            "departedAt": "2026-12-13T20:55:00+05:30",
+            "expectedArrivalTime": "2026-12-13T20:50:00+05:30",
+            "expectedDepartureTime": "2026-12-13T20:55:00+05:30",
+            "delayMinutes": 15
+          }
+        },
+        {
+          "train": {
+            "number": "12676",
+            "name": "Kovai SF Express",
+            "type": "Superfast Express",
+            "source": "CBE",
+            "destination": "MAS",
+            "runDays": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "stop": {
+            "sequence": 54,
+            "arrival": "20:30",
+            "departure": "20:32",
+            "day": 1,
+            "departureDay": 1,
+            "distance": 366,
+            "isHalt": true,
+            "platform": "2"
+          },
+          "live": {
+            "type": "departed",
+            "startDate": "2026-12-13",
+            "departedAt": "2026-12-13T20:51:00+05:30",
+            "expectedArrivalTime": "2026-12-13T20:49:00+05:30",
+            "expectedDepartureTime": "2026-12-13T20:51:00+05:30",
+            "delayMinutes": 19
+          }
+        }
+      ],
+      "count": 44
+    },
+    "meta": {
+      "timestamp": "2026-12-13T21:03:41+05:30",
+      "traceId": "8d7020bc-f03e-4c31-b7dc-e9c71ac3ecd7",
+      "source": "hybrid",
+      "executionTime": 30
+    }
+  }
+}

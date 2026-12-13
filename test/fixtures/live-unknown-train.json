@@ -1,0 +1,14 @@
+{
+  "status": 404,
+  "body": {
+    "success": false,
+    "error": {
+      "code": "TRAIN_NOT_FOUND",
+      "message": "Train 99999 not found"
+    },
+    "meta": {
+      "timestamp": "2026-12-13T21:03:41+05:30",
+      "traceId": "42bc8e90-58a0-49db-bfd1-225c55bdf914"
+    }
+  }
+}

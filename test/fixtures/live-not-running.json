@@ -1,0 +1,8 @@
+{
+  "status": 422,
+  "body": {
+    "success": false,
+    "error": { "code": "TRAIN_NOT_RUNNING", "message": "Train 22691 does not run on 2026-11-18" },
+    "meta": { "timestamp": "2026-12-13T21:03:41+05:30", "traceId": "hand-written" }
+  }
+}

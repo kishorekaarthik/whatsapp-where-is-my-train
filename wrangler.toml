@@ -1,0 +1,24 @@
+name = "train-status-bot"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "train-bot"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+DAILY_API_CAP = "16"
+ALERT_DAILY_API_CAP = "8"
+USER_DAILY_LOOKUPS = "10"
+CACHE_TTL_SECONDS = "120"
+ALERT_ALLOWLIST = ""
+ALERT_STEP_MINUTES = "30"
+ALERT_CHECK_INTERVAL_MINUTES = "15"
+ALERT_WINDOW_MINUTES = "180"
+MAX_ALERTS_PER_USER = "3"
+DRY_RUN = "false"

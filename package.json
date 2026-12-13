@@ -1,0 +1,39 @@
+{
+  "name": "whatsapp-where-is-my-train",
+  "version": "1.0.0",
+  "description": "WhatsApp bot for live Indian train running status",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kishorekaarthik/whatsapp-where-is-my-train.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/kishorekaarthik/whatsapp-where-is-my-train/issues"
+  },
+  "homepage": "https://github.com/kishorekaarthik/whatsapp-where-is-my-train#readme",
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.173.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20260815.1": true,
+    "workerd@1.20261208.1": true
+  },
+  "private": true
+}

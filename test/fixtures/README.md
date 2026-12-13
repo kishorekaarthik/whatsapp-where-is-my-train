@@ -1,0 +1,36 @@
+# RailRadar fixtures
+
+Captured 2026-12-13 ~21:03 IST with `scripts/capture-fixtures.mjs` (6 calls).
+Each file is `{ "status": <http status>, "body": <json> }`.
+
+| File | Source |
+|---|---|
+| `live-auto.json` | `GET /v1/trains/12627/live` (real, run 2026-12-13, running, 34 min late) |
+| `live-dated.json` | same with `?date=2026-12-13` (real, identical run) |
+| `live-completed.json` | `GET /v1/trains/22691/live?date=2026-11-18` (real, status `completed`) |
+| `live-unknown-train.json` | `GET /v1/trains/99999/live` (real 404 `TRAIN_NOT_FOUND`) |
+| `live-not-running.json` | hand-written 422 `TRAIN_NOT_RUNNING` in the same error envelope (22691 runs daily, so no real 422 was captured) |
+| `board.json` | `GET /v1/stations/KPD/live?hours=8` (real, 44 trains) |
+| `board-unknown.json` | `GET /v1/stations/ZZZZ/live` (real 404 `STATION_NOT_FOUND`) |
+
+## Findings that shape the normaliser
+
+- Envelope: success `{ success: true, data, meta }`; error `{ success: false, error: { code, message }, meta }`.
+- Times are ISO strings with `+05:30` offset, e.g. `2026-12-13T19:25:10+05:30`.
+- `data.status`: `running`, `completed` seen. Docs also list not-started / cancelled variants.
+- `currentLocation.status`: `departed`, `at-station` seen. Has `distanceFromOriginKm`,
+  `distanceFromLastStationKm`, `speedKmh`, `delayMinutes`.
+- `route[]` lists every station including non-halts (306 for 12627), ordered by `sequence`;
+  `distance` is cumulative km from origin.
+- `route[].status`: `departed` or `upcoming` (plus `at-station` presumably).
+- **Passed stops carry real `actualArrival`/`actualDeparture` with `provenance: "observed"`.**
+- **Upcoming stops may carry predicted times in the same `actualArrival`/`actualDeparture`
+  fields with `provenance: "predicted"`.** So: actual = only when provenance is `observed`;
+  expected = actual-or-predicted field, else scheduled + delay.
+- `train.source` / `train.destination`: `{ code, name }`.
+- Board `trains[]`: `{ train: { number, name }, stop: {...}, live: { type, startDate,
+  expectedArrivalTime, expectedDepartureTime, delayMinutes } }`. `live.type` seen:
+  `at-station`, `upcoming`, `not-started`, `cancelled`, `departed`. The board includes
+  trains that already left (2 h back), so run selection must skip `departed`.
+- Rate-limit headers present; 404 responses appeared to not always decrement the monthly count.
+- Note: 12627 does not call at KPD; KPD in formatter tests is illustrative only.
