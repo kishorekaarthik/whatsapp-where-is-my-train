@@ -1,5 +1,5 @@
 import type { LiveStatus, RailRadarErrorCode } from "../railradar/types";
-import { istDayLabel } from "../time";
+import { istDayLabel, istTime } from "../time";
 import { duration, stationLine } from "./status";
 
 // All copy is lowercase, casual and emoji-free (owner's choice).
@@ -59,7 +59,12 @@ export const messages = {
   alertStarted: (train: string, station: string, delayMin: number) =>
     `alert set for ${train} at ${lc(station)}. ` +
     `${delayMin > 0 ? `it's running ${duration(delayMin)} late right now` : "it's on time right now"}. ` +
-    "i'll message you if it gets worse. alerts stop 24 h after your last message.",
+    "i'll ping you when it's about 10 min away, and if it gets later. alerts stop 24 h after your last message.",
+  alertApproach: (train: string, stationName: string | null, code: string, expected: number, platform: string | null, now: number) => {
+    const mins = Math.max(1, Math.round((expected - now) / 60_000));
+    const place = stationName ? `${lc(stationName)} (${lc(code)})` : lc(code);
+    return `${train} is about ${mins} min from ${place}\n\nexpected ${istTime(expected)}${platform ? `, pf ${platform}` : ""}. time to head to the platform.`;
+  },
   alertLate: (live: LiveStatus, station: string, _now: number) =>
     [`heads up, ${live.trainNumber} is now ${duration(live.delayMinutes)} late`, stationLine(live, station), "reply anything to keep alerts on"]
       .filter((x): x is string => Boolean(x))

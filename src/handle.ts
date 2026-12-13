@@ -64,6 +64,9 @@ async function alert(deps: HandleDeps, from: string, cmd: Extract<Command, { kin
       expectedArrival: stop?.expectedArrival ?? null,
       lastCheckedAt: now,
       expiresAt: now + DAY,
+      stationName: stop?.stationName ?? null,
+      platform: stop?.platform ?? null,
+      arrivalNotified: false,
     });
     if (!added) return messages.alertExists(cmd.train, cmd.station);
     return messages.alertStarted(cmd.train, cmd.station, live.delayMinutes);

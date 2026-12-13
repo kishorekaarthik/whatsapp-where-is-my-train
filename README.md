@@ -53,15 +53,21 @@ that will reach you next. If the train is more than 8 hours away, it checks the
 current run and moves to the next day's run if the current one has already
 passed your station.
 
-### Late alerts
+### Alerts
 
-After `alert 12627 KPD`, a cron job checks the run every 30 minutes once it is
-within 3 hours of your station. It messages you only when the delay crosses a new
-30-minute step (30, 60, 90...), or if the run is cancelled. Alerts end when the
-train passes your station, when you send `stop`, or 24 hours after your last
-message. The 24-hour limit keeps every message inside WhatsApp's free service
-window. Sending the same alert again just refreshes it, and replying "ok" to an
-alert keeps it on.
+`alert 12627 KPD` sets up two kinds of message for that run:
+
+- **about 10 min away**: sent once, roughly 5 to 10 minutes before the train is
+  expected at your station, with the platform. The bot refreshes the prediction
+  about 40 minutes out, then times this message from it without another API call.
+- **delay got worse**: checked every 30 minutes in the last 3 hours before your
+  station. You get a message only when the delay crosses a new 30-minute step
+  (30, 60, 90...), or if the run is cancelled.
+
+Alerts end when the train passes your station, when you send `stop`, or 24 hours
+after your last message, which keeps every message inside WhatsApp's free
+service window. Sending the same alert again refreshes it, and replying "ok" to
+an alert keeps it on.
 
 ## Architecture
 
@@ -113,7 +119,7 @@ Requirements: Node 20+.
 ```sh
 npm install
 cp .dev.vars.example .dev.vars   # fill in RAILRADAR_API_KEY and a WHATSAPP_APP_SECRET
-npm test                         # 131 tests, run inside the Workers runtime
+npm test                         # 137 tests, run inside the Workers runtime
 npm run typecheck
 ```
 

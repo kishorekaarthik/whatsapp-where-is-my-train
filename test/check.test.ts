@@ -43,7 +43,8 @@ function setup(liveOrErr: LiveStatus | RailRadarError) {
 }
 
 const base = { phone: "91a1", train: "12627", startDate: "2026-12-13", station: "HUP", lastAlertedDelay: 0,
-  expectedArrival: NOW + 100 * MIN, lastCheckedAt: null as number | null, expiresAt: NOW + 20 * 60 * MIN };
+  expectedArrival: NOW + 100 * MIN, lastCheckedAt: null as number | null, expiresAt: NOW + 20 * 60 * MIN,
+  stationName: "Hindupur" as string | null, platform: "2" as string | null, arrivalNotified: false };
 
 beforeEach(async () => {
   await env.DB.prepare("DELETE FROM subscriptions").run();
@@ -168,5 +169,58 @@ describe("alert budget over a full approach", () => {
     }
     expect(alertCalls).toBeLessThanOrEqual(cfg.alertDailyApiCap);
     expect(arrival - lastFetchAt).toBeLessThanOrEqual(35 * MIN);
+  });
+});
+
+describe("about 10 min away", () => {
+  it("sends once when the stored expected arrival is 10 min out, without fetching", async () => {
+    await addSubscription(env.DB, { ...base, expectedArrival: NOW + 8 * MIN, lastCheckedAt: NOW - 5 * MIN });
+    const s = setup(liveWith());
+    await s.go();
+    expect(s.fetches).toEqual([]);
+    expect(s.sent).toEqual([{ to: "91a1", body: messages.alertApproach("12627", "Hindupur", "HUP", NOW + 8 * MIN, "2", NOW) }]);
+    await s.go(NOW + 5 * MIN);
+    expect(s.sent.length).toBe(1);
+    const [sub] = await activeSubscriptions(env.DB, NOW);
+    expect(sub.arrivalNotified).toBe(true);
+  });
+
+  it("not yet when more than 10 min away", async () => {
+    await addSubscription(env.DB, { ...base, expectedArrival: NOW + 14 * MIN, lastCheckedAt: NOW - 5 * MIN });
+    const s = setup(liveWith());
+    await s.go();
+    expect(s.sent).toEqual([]);
+  });
+
+  it("refreshes the prediction once about 40 min before arrival", async () => {
+    await addSubscription(env.DB, { ...base, expectedArrival: NOW + 38 * MIN, lastCheckedAt: NOW - 20 * MIN });
+    const s = setup(liveWith({ delay: 10, expected: NOW + 45 * MIN }));
+    await s.go();
+    expect(s.fetches.length).toBe(1);
+    const [sub] = await activeSubscriptions(env.DB, NOW);
+    expect(sub.expectedArrival).toBe(NOW + 45 * MIN);
+    await s.go(NOW + 5 * MIN);
+    expect(s.fetches.length).toBe(1); // no second refresh
+  });
+
+  it("uses fresh data when a check lands inside the last 10 min", async () => {
+    await addSubscription(env.DB, { ...base, expectedArrival: NOW + 40 * MIN, lastCheckedAt: NOW - 31 * MIN });
+    const s = setup(liveWith({ delay: 10, expected: NOW + 7 * MIN }));
+    await s.go();
+    expect(s.sent).toEqual([{ to: "91a1", body: messages.alertApproach("12627", "Hindupur", "HUP", NOW + 7 * MIN, "2", NOW) }]);
+  });
+
+  it("skips the message if the expected time has already passed", async () => {
+    await addSubscription(env.DB, { ...base, expectedArrival: NOW - 5 * MIN, lastCheckedAt: NOW - 5 * MIN });
+    const s = setup(liveWith());
+    await s.go();
+    expect(s.sent).toEqual([]);
+  });
+
+  it("delay alerts keep working alongside", async () => {
+    await addSubscription(env.DB, { ...base, expectedArrival: NOW + 60 * MIN, lastCheckedAt: null });
+    const s = setup(liveWith({ delay: 65, expected: NOW + 60 * MIN }));
+    await s.go();
+    expect(s.sent.map((x) => x.body)).toEqual([messages.alertLate(liveWith({ delay: 65, expected: NOW + 60 * MIN }), "HUP", NOW)]);
   });
 });

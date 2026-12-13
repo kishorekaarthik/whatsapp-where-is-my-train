@@ -85,6 +85,7 @@ describe("handleIncoming", () => {
     const row = await env.DB.prepare("SELECT * FROM subscriptions WHERE phone = ?").bind(OWNER).first<any>();
     expect(row).toMatchObject({ train: "12627", start_date: "2026-12-13", station: "HUP", last_alerted_delay: 30, expected_arrival: NOW + 2 * 3600_000 });
     expect(row.expires_at).toBe(NOW + 24 * 3600_000);
+    expect(row).toMatchObject({ station_name: "Hindupur", platform: "2", arrival_notified: 0 });
     await run(msg(OWNER, "alert 12627 SBC"));
     await run(msg(OWNER, "alert 12627 XYZ".replace("XYZ", "HUP")));
     const both = rr({ getLive: async () => ({ ...live, route: [...live.route, { ...live.route[1], stationCode: "DMM", distanceKm: 200 }, { ...live.route[1], stationCode: "ATP", distanceKm: 300 }] }) });

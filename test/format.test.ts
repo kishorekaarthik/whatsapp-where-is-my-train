@@ -197,7 +197,13 @@ describe("messages", () => {
   });
   it("alert copy", () => {
     expect(messages.alertStarted("12627", "KPD", 25)).toBe(
-      "alert set for 12627 at kpd. it's running 25 min late right now. i'll message you if it gets worse. alerts stop 24 h after your last message.",
+      "alert set for 12627 at kpd. it's running 25 min late right now. i'll ping you when it's about 10 min away, and if it gets later. alerts stop 24 h after your last message.",
+    );
+    expect(messages.alertApproach("12627", "Hindupur", "HUP", NOW + 8 * 60_000, "2", NOW)).toBe(
+      "12627 is about 8 min from hindupur (hup)\n\nexpected 07:08, pf 2. time to head to the platform.",
+    );
+    expect(messages.alertApproach("12627", null, "HUP", NOW + 30_000, null, NOW)).toBe(
+      "12627 is about 1 min from hup\n\nexpected 07:00. time to head to the platform.",
     );
     expect(messages.alertStarted("12627", "KPD", 0)).toContain("it's on time right now.");
     expect(messages.alertLate(running({ delayMinutes: 65 }), "KPD", NOW)).toBe(
@@ -226,7 +232,7 @@ describe("tone", () => {
       messages.help,
       ...Object.values(messages.errors).map((f) => f(ctx)),
       messages.alertStarted("12627", "KPD", 25), messages.alertLate(running(), "KPD", NOW), messages.alertExists("12627", "KPD"),
-      messages.alertsKept, messages.alertCancelled("12627"), messages.alertsStopped(1), messages.alertsStopped(0),
+      messages.alertsKept, messages.alertCancelled("12627"), messages.alertApproach("12627", "Hindupur", "HUP", NOW + 9 * 60_000, "2", NOW), messages.alertsStopped(1), messages.alertsStopped(0),
     ];
     for (let delay = 90; delay < 600; delay += 7) outs.push(lateLine(delay, String(10000 + delay), "2026-12-12"));
     for (const o of outs) {
