@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeBoard, normalizeLive } from "../src/railradar/normalize";
 import { RailRadarError } from "../src/railradar/types";
-import { rawAtStation, rawBoard, rawCancelled, rawCompleted, rawDiverted, rawLive, rawNotStarted } from "./helpers";
+import { rawAtStation, rawBoard, rawCancelled, rawCompleted, rawDiverted, rawDivertedLost, rawLive, rawNotStarted } from "./helpers";
 
 describe("normalizeLive", () => {
   it("normalizes captured live response", () => {
@@ -116,5 +116,36 @@ describe("normalizeLive: diversions and partial cancellation (real 16128 capture
 
   it("normal runs have no changes", () => {
     expect(normalizeLive(rawLive()).changes).toEqual({ diversion: null, newDestination: null, newSource: null, skipped: [] });
+  });
+});
+
+describe("normalizeLive: 'cancelled' run that is only diverted (real 16128 14 dec capture)", () => {
+  const l = normalizeLive(rawDivertedLost());
+
+  it("is running, not cancelled", () => {
+    expect(l.state).toBe("running");
+    expect(l.changes?.newDestination?.station.code).toBe("TBM");
+  });
+
+  it("position is the last stop it was seen at, not the reset location", () => {
+    expect(l.current).toEqual({
+      stationCode: "NKK", stationName: "Narikkudi", distanceFromOriginKm: 607.6, distanceFromLastStationKm: 0, speedKmh: null,
+    });
+  });
+
+  it("delay comes from the last sighting", () => {
+    expect(l.delayMinutes).toBe(19);
+  });
+
+  it("stops it was seen leaving count as passed", () => {
+    for (const code of ["APK", "TCH", "NKK"]) expect(l.route.find((r) => r.stationCode === code)?.passed).toBe(true);
+    expect(l.route.find((r) => r.stationCode === "TBM")?.passed).toBe(false);
+  });
+
+  it("a really cancelled run stays cancelled", () => {
+    expect(normalizeLive(rawCancelled()).state).toBe("cancelled");
+    const raw = rawDivertedLost();
+    raw.data.exceptions.push({ type: "CANCELLED", message: "This train service has been cancelled/discontinued." });
+    expect(normalizeLive(raw).state).toBe("cancelled");
   });
 });

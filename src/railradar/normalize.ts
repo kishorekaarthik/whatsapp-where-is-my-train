@@ -30,10 +30,24 @@ function dataOf(raw: unknown): Raw {
   return data;
 }
 
-function runState(data: Raw): RunState {
+/**
+ * RailRadar sometimes says "cancelled" for a run that is only diverted or cut short
+ * (real 16128, 14 dec: no CANCELLED exception, and the train was seen running).
+ * A run counts as cancelled unless it has only those exceptions.
+ */
+function fullyCancelled(data: Raw): boolean {
+  const types: string[] = (Array.isArray(data.exceptions) ? data.exceptions : []).map((e: Raw) => String(e?.type ?? ""));
+  if (types.includes("CANCELLED")) return true;
+  return !types.some((t) => t === "DIVERTED" || t === "PARTIALLY_CANCELLED");
+}
+
+function runState(data: Raw, seenMoving: boolean): RunState {
   const s = String(data.status ?? "").toLowerCase().replace(/_/g, "-");
   if (s === "completed" || s === "arrived") return "completed";
-  if (s === "cancelled" || s === "canceled") return "cancelled";
+  if (s === "cancelled" || s === "canceled") {
+    if (fullyCancelled(data)) return "cancelled";
+    return seenMoving ? "running" : "not_started";
+  }
   if (s === "not-started" || s === "scheduled" || s === "upcoming") return "not_started";
   if (!data.currentLocation) return "not_started";
   return data.currentLocation.status === "at-station" ? "at_station" : "running";
@@ -41,7 +55,8 @@ function runState(data: Raw): RunState {
 
 function stop(r: Raw, delayMinutes: number): RouteStop {
   const observed = r.provenance === "observed";
-  const passed = r.status === "departed";
+  // Diverted stops can stay "upcoming" after an observed departure.
+  const passed = r.status === "departed" || (observed && time(r.actualDeparture) !== null);
   const schedArr = time(r.scheduledArrival);
   const schedDep = time(r.scheduledDeparture);
   const arrField = time(r.actualArrival);
@@ -137,15 +152,28 @@ export function normalizeLive(raw: unknown): LiveStatus {
   if (!data.trainNumber || !Array.isArray(data.route) || typeof data.startDate !== "string") {
     throw bad("missing train fields");
   }
-  const delayMinutes = num(data.delayMinutes) ?? num(data.currentLocation?.delayMinutes) ?? 0;
-  const loc = data.currentLocation;
   const { changes, route: served } = runChanges(data);
+  const lastSeen = [...served]
+    .filter((r) => r.provenance === "observed" && time(r.actualDeparture) !== null)
+    .sort((a, b) => (num(a.distance) ?? 0) - (num(b.distance) ?? 0))
+    .at(-1);
+  const delayMinutes =
+    num(data.delayMinutes) ?? num(lastSeen?.delayDeparture) ?? num(lastSeen?.delayArrival) ?? num(data.currentLocation?.delayMinutes) ?? 0;
   const route = served.map((r) => stop(r, delayMinutes)).sort((a, b) => a.distanceKm - b.distanceKm);
+  let loc: Raw | null = data.currentLocation ?? null;
+  let state = runState(data, lastSeen !== undefined);
+  // When tracking is lost RailRadar can reset currentLocation to the origin. Never place
+  // the train behind the furthest stop it was actually seen leaving.
+  const seenKm = num(lastSeen?.distance);
+  if (lastSeen && seenKm !== null && (state === "running" || state === "at_station") && (!loc || (num(loc.distanceFromOriginKm) ?? 0) < seenKm)) {
+    loc = { stationCode: lastSeen.stationCode, stationName: lastSeen.stationName, distanceFromOriginKm: seenKm, distanceFromLastStationKm: 0, speedKmh: null };
+    state = "running";
+  }
   return {
     trainNumber: String(data.trainNumber),
     trainName: String(data.trainName ?? data.train?.name ?? ""),
     startDate: data.startDate.slice(0, 10),
-    state: runState(data),
+    state,
     delayMinutes,
     lastUpdatedAt: time(data.lastUpdatedAt),
     current: loc

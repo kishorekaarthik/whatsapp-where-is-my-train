@@ -121,7 +121,7 @@ Requirements: Node 20+.
 ```sh
 npm install
 cp .dev.vars.example .dev.vars   # fill in RAILRADAR_API_KEY and a WHATSAPP_APP_SECRET
-npm test                         # 150 tests, run inside the Workers runtime
+npm test                         # 156 tests, run inside the Workers runtime
 npm run typecheck
 ```
 

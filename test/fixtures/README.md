@@ -11,6 +11,7 @@ Each file is `{ "status": <http status>, "body": <json> }`.
 | `live-unknown-train.json` | `GET /v1/trains/99999/live` (real 404 `TRAIN_NOT_FOUND`) |
 | `live-not-running.json` | hand-written 422 `TRAIN_NOT_RUNNING` in the same error envelope (22691 runs daily, so no real 422 was captured) |
 | `live-diverted.json` | `GET /v1/trains/16128/live` (real, run 2026-12-13, fetched 2026-12-14 14:20 IST from the bot's cache; diverted VPT-TPJ and short-terminated at TBM; position 47 min old; diversion geometry removed) |
+| `live-diverted-lost.json` | `GET /v1/trains/16128/live?date=2026-12-14` (real, fetched 2026-12-15 17:24 IST from the bot's cache). RailRadar says `status: "cancelled"` but only has DIVERTED + PARTIALLY_CANCELLED exceptions; tracking lost after 11:51 (`trackingMode: "none"`), `currentLocation` reset to GUV at 0 km. The train was actually running. |
 | `board.json` | `GET /v1/stations/KPD/live?hours=8` (real, 44 trains) |
 | `board-unknown.json` | `GET /v1/stations/ZZZZ/live` (real 404 `STATION_NOT_FOUND`) |
 
@@ -47,3 +48,8 @@ Each file is `{ "status": <http status>, "body": <json> }`.
   fractional `sequence` and `isDiverted: true`. Stops past the new destination stay in `route[]`
   with status `cancelled` or `diverted`.
 - `lastUpdatedAt` is RailRadar's last position fix. Here it was 47 min before the fetch.
+- A run with `status: "cancelled"` but only DIVERTED / PARTIALLY_CANCELLED exceptions is not
+  cancelled (seen on 16128, 14 dec). A real cancellation has a `CANCELLED` exception (09706).
+- When tracking is lost, `currentLocation` can be reset to the origin and top-level `delayMinutes`
+  is missing. The furthest stop with an observed `actualDeparture` (and its `delayDeparture`) is
+  the last real sighting. Diverted stops can keep status `upcoming` after an observed departure.

@@ -2,6 +2,7 @@ import autoFx from "./fixtures/live-auto.json";
 import completedFx from "./fixtures/live-completed.json";
 import boardFx from "./fixtures/board.json";
 import divertedFx from "./fixtures/live-diverted.json";
+import divertedLostFx from "./fixtures/live-diverted-lost.json";
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
@@ -12,6 +13,13 @@ export const rawBoard = () => clone(boardFx.body) as any;
 /** Real 16128 run of 2026-12-13, diverted VPT-TPJ and short-terminated at TBM; fetched 2026-12-14 14:20:44 IST. */
 export const rawDiverted = () => clone(divertedFx.body) as any;
 export const DIVERTED_FETCHED_AT = 1797238244800;
+/**
+ * Real 16128 run of 2026-12-14, fetched 2026-12-15 17:24:35 IST. RailRadar says status
+ * "cancelled" (only DIVERTED + PARTIALLY_CANCELLED exceptions), tracking lost after 11:51,
+ * currentLocation reset to GUV at 0 km. The train was actually running.
+ */
+export const rawDivertedLost = () => clone(divertedLostFx.body) as any;
+export const DIVERTED_LOST_FETCHED_AT = 1797335675262;
 
 /** Real running response turned into an at-station one at ORH. */
 export function rawAtStation() {
