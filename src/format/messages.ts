@@ -12,11 +12,15 @@ export interface ErrorContext {
   to?: string;
   n?: number;
   max?: number;
+  stationName?: string;
+  endsAt?: string;
+  startsAt?: string;
 }
 
 export type ErrorKey =
   | RailRadarErrorCode
   | "STATION_NOT_ON_ROUTE"
+  | "STATION_SKIPPED"
   | "NEXT_RUN_NOT_FOUND"
   | "USER_LIMIT"
   | "ALERTS_UNAVAILABLE"
@@ -47,6 +51,14 @@ const errors: Record<ErrorKey, (c: ErrorContext) => string> = {
   BUDGET_EXHAUSTED: () => "the bot's hit its daily limit. try again after midnight.",
   USER_LIMIT: (c) => `you've used your ${c.n} lookups for today. try again after midnight.`,
   STATION_NOT_ON_ROUTE: (c) => `${c.train} doesn't stop at ${lc(c.station)}. it runs ${lc(c.from)} to ${lc(c.to)}.`,
+  STATION_SKIPPED: (c) => {
+    const why = c.endsAt
+      ? `it ends at ${lc(c.endsAt)} instead`
+      : c.startsAt
+        ? `it starts from ${lc(c.startsAt)} instead`
+        : "it's been diverted";
+    return `${c.train} skips ${lc(c.stationName ?? c.station)} (${lc(c.station)}) this run, ${why}.`;
+  },
   NEXT_RUN_NOT_FOUND: (c) =>
     `couldn't find the next run to ${lc(c.station)}. send ${c.train} ${lc(c.station)} dd-mm with the start date.`,
   ALERTS_UNAVAILABLE: () => "alerts aren't open yet, sorry.",

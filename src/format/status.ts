@@ -1,4 +1,4 @@
-import type { LiveStatus, RouteStop } from "../railradar/types";
+import type { LiveStatus, RouteStop, StationRef } from "../railradar/types";
 import { istDayLabel, istTime } from "../time";
 
 // Replies are lowercase, casual and emoji-free (owner's choice).
@@ -8,6 +8,9 @@ const BAR_WIDTH = 25;
 
 const lc = (s: string) => s.toLowerCase();
 const label = (s: { stationName: string; stationCode: string }) => `${lc(s.stationName)} (${lc(s.stationCode)})`;
+const refLabel = (s: StationRef) => `${lc(s.name)} (${lc(s.code)})`;
+/** RailRadar's own position this old is called out instead of "updated x min ago". */
+const STALE_MS = 20 * MIN;
 
 /** 45 -> "45 min", 80 -> "1 h 20 min", 60 -> "1 h". */
 export function duration(mins: number): string {
@@ -117,6 +120,26 @@ function movingLines(live: LiveStatus, now: number): string[] {
   return lines;
 }
 
+function skipsText(skipped: StationRef[]): string {
+  const names = skipped.map((s) => lc(s.name));
+  if (names.length <= 2) return names.join(" and ");
+  return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+}
+
+function changeLines(live: LiveStatus): string[] {
+  const ch = live.changes;
+  if (!ch || live.state === "cancelled") return [];
+  const out: string[] = [];
+  if (ch.diversion) {
+    const d = ch.diversion;
+    const skips = d.skipped.length ? `. skips ${skipsText(d.skipped)}` : "";
+    out.push(`diverted between ${refLabel(d.from)} and ${refLabel(d.to)} this run${skips}`);
+  }
+  if (ch.newSource) out.push(`starts from ${refLabel(ch.newSource.station)} this run, not ${refLabel(ch.newSource.instead)}`);
+  if (ch.newDestination) out.push(`ends at ${refLabel(ch.newDestination.station)} this run, not ${refLabel(ch.newDestination.instead)}`);
+  return out;
+}
+
 function bodyLines(live: LiveStatus, now: number): string[] {
   switch (live.state) {
     case "cancelled":
@@ -159,9 +182,14 @@ export function stationLine(live: LiveStatus, code: string): string | null {
   return `${head} ${when}${s.platform ? `, pf ${s.platform}` : ""}`;
 }
 
-function updatedLine(lastUpdatedAt: number | null, now: number): string | null {
+function updatedLine(live: LiveStatus, now: number): string | null {
+  const { lastUpdatedAt } = live;
   if (lastUpdatedAt === null) return null;
   const age = now - lastUpdatedAt;
+  const moving = live.state === "running" || live.state === "at_station";
+  if (moving && age >= STALE_MS) {
+    return `no live update since ${istTime(lastUpdatedAt)} (${duration(Math.floor(age / MIN))}). railradar hasn't seen it since.`;
+  }
   if (age < MIN) return "updated just now";
   if (age < 2 * MIN) return "updated a minute ago";
   if (age < 60 * MIN) return `updated ${Math.floor(age / MIN)} min ago`;
@@ -170,12 +198,12 @@ function updatedLine(lastUpdatedAt: number | null, now: number): string | null {
 
 /** `hint`: suggest adding a station code (number-only queries). */
 export function formatStatus(live: LiveStatus, opts: { station?: string; now: number; hint?: boolean }): string {
-  const blocks: string[][] = [[header(live)], barLines(live), bodyLines(live, opts.now)];
+  const blocks: string[][] = [[header(live)], barLines(live), changeLines(live), bodyLines(live, opts.now)];
   if (opts.station && live.state !== "cancelled") {
     const line = stationLine(live, opts.station);
     if (line) blocks.push([line]);
   }
-  const updated = live.state === "completed" || live.state === "cancelled" ? null : updatedLine(live.lastUpdatedAt, opts.now);
+  const updated = live.state === "completed" || live.state === "cancelled" ? null : updatedLine(live, opts.now);
   if (updated) blocks.push([updated]);
   if (opts.hint) {
     blocks.push([`send ${live.trainNumber} with your station code (like ${live.trainNumber} kpd) to get the run coming to you`]);

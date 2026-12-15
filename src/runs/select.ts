@@ -1,22 +1,51 @@
 import type { RailRadar } from "../railradar/client";
-import { RailRadarError, type LiveStatus } from "../railradar/types";
+import { RailRadarError, type LiveStatus, type StationRef } from "../railradar/types";
 import { addDays } from "../time";
 
+export interface SelectErrorInfo {
+  from?: string;
+  to?: string;
+  stationName?: string;
+  /** "Tambaram (TBM)": set when the stop is cut off by a short run. */
+  endsAt?: string;
+  startsAt?: string;
+}
+
 export class SelectError extends Error {
+  public from?: string;
+  public to?: string;
+  public stationName?: string;
+  public endsAt?: string;
+  public startsAt?: string;
   constructor(
-    public code: "STATION_NOT_ON_ROUTE" | "NEXT_RUN_NOT_FOUND",
-    public from?: string,
-    public to?: string,
+    public code: "STATION_NOT_ON_ROUTE" | "STATION_SKIPPED" | "NEXT_RUN_NOT_FOUND",
+    info: SelectErrorInfo = {},
   ) {
     super(code);
     this.name = "SelectError";
+    Object.assign(this, info);
+  }
+  get info(): SelectErrorInfo {
+    return { from: this.from, to: this.to, stationName: this.stationName, endsAt: this.endsAt, startsAt: this.startsAt };
   }
 }
 
+const refLabel = (s: StationRef) => `${s.name} (${s.code})`;
+
 function onRoute(live: LiveStatus, station: string) {
   const s = live.route.find((r) => r.stationCode === station);
-  if (!s) throw new SelectError("STATION_NOT_ON_ROUTE", live.route[0]?.stationName, live.route.at(-1)?.stationName);
-  return s;
+  if (s) return s;
+  const ch = live.changes;
+  const skipped = ch?.skipped.find((x) => x.code === station);
+  if (ch && skipped) {
+    const diverted = ch.diversion?.skipped.some((x) => x.code === station) ?? false;
+    throw new SelectError("STATION_SKIPPED", {
+      stationName: skipped.name,
+      endsAt: !diverted && ch.newDestination ? refLabel(ch.newDestination.station) : undefined,
+      startsAt: !diverted && ch.newSource ? refLabel(ch.newSource.station) : undefined,
+    });
+  }
+  throw new SelectError("STATION_NOT_ON_ROUTE", { from: live.route[0]?.stationName, to: live.route.at(-1)?.stationName });
 }
 
 /**

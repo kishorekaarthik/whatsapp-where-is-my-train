@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeBoard, normalizeLive } from "../src/railradar/normalize";
 import { RailRadarError } from "../src/railradar/types";
-import { rawAtStation, rawBoard, rawCancelled, rawCompleted, rawLive, rawNotStarted } from "./helpers";
+import { rawAtStation, rawBoard, rawCancelled, rawCompleted, rawDiverted, rawLive, rawNotStarted } from "./helpers";
 
 describe("normalizeLive", () => {
   it("normalizes captured live response", () => {
@@ -79,4 +79,42 @@ describe("normalizeBoard", () => {
     });
   });
   it("throws on garbage", () => expect(() => normalizeBoard({ data: {} })).toThrow(RailRadarError));
+});
+
+describe("normalizeLive: diversions and partial cancellation (real 16128 capture)", () => {
+  const l = normalizeLive(rawDiverted());
+
+  it("reads the diversion and its skipped stops", () => {
+    expect(l.changes?.diversion).toEqual({
+      from: { code: "VPT", name: "Virudunagar Jn" },
+      to: { code: "TPJ", name: "Tiruchchirappalli Jn" },
+      skipped: [
+        { code: "MDU", name: "Madurai Jn" },
+        { code: "SDN", name: "Sholavandan" },
+        { code: "KQN", name: "Kodaikanal Road" },
+        { code: "DG", name: "Dindigul Jn" },
+        { code: "MPA", name: "Manaparai" },
+      ],
+    });
+  });
+
+  it("reads the new destination", () => {
+    expect(l.changes?.newDestination).toEqual({ station: { code: "TBM", name: "Tambaram" }, instead: { code: "MS", name: "Chennai Egmore" } });
+    expect(l.changes?.newSource).toBeNull();
+  });
+
+  it("route ends at the new destination and has no cancelled stops", () => {
+    expect(l.route.at(-1)?.stationCode).toBe("TBM");
+    for (const code of ["MS", "MSC", "MBM", "MDU"]) expect(l.route.some((r) => r.stationCode === code)).toBe(false);
+  });
+
+  it("lists every stop the run skips", () => {
+    const codes = l.changes!.skipped.map((s) => s.code);
+    expect(codes).toEqual(expect.arrayContaining(["MDU", "DG", "MS", "MSC", "MBM"]));
+    expect(codes).not.toContain("TBM");
+  });
+
+  it("normal runs have no changes", () => {
+    expect(normalizeLive(rawLive()).changes).toEqual({ diversion: null, newDestination: null, newSource: null, skipped: [] });
+  });
 });

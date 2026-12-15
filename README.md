@@ -29,7 +29,9 @@ updated a minute ago
 Replies are casual, all lowercase and emoji-free, with a progress bar for the
 journey. Delays of 90 minutes or more get one short extra line ("good time for
 a chai."), always the same one for a given run. Before a train leaves, the reply
-shows its departure platform at the source station.
+shows its departure platform at the source station. Diversions and short runs are
+spelled out ("ends at tambaram (tbm) this run, not chennai egmore (ms)"), and when
+RailRadar's position is 20+ minutes old the reply says so plainly instead of guessing.
 
 ## Commands
 
@@ -119,7 +121,7 @@ Requirements: Node 20+.
 ```sh
 npm install
 cp .dev.vars.example .dev.vars   # fill in RAILRADAR_API_KEY and a WHATSAPP_APP_SECRET
-npm test                         # 137 tests, run inside the Workers runtime
+npm test                         # 150 tests, run inside the Workers runtime
 npm run typecheck
 ```
 

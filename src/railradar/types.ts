@@ -25,6 +25,20 @@ export interface CurrentLocation {
   speedKmh: number | null;
 }
 
+export interface StationRef {
+  code: string;
+  name: string;
+}
+
+/** How this run differs from the timetable (diversion, short start or end). */
+export interface RunChanges {
+  diversion: { from: StationRef; to: StationRef; skipped: StationRef[] } | null;
+  newDestination: { station: StationRef; instead: StationRef } | null;
+  newSource: { station: StationRef; instead: StationRef } | null;
+  /** Every timetabled stop this run does not serve. */
+  skipped: StationRef[];
+}
+
 export interface LiveStatus {
   trainNumber: string;
   trainName: string;
@@ -34,8 +48,10 @@ export interface LiveStatus {
   delayMinutes: number;
   lastUpdatedAt: number | null;
   current: CurrentLocation | null;
-  /** Ordered by distance from origin. */
+  /** Ordered by distance from origin. Only stops this run serves. */
   route: RouteStop[];
+  /** Set by normalizeLive; absent means no changes known. */
+  changes?: RunChanges;
 }
 
 export interface BoardEntry {
