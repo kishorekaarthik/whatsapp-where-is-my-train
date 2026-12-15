@@ -3,7 +3,7 @@ import { formatStatus, journeyBar, lateLine } from "../src/format/status";
 import { messages } from "../src/format/messages";
 import type { LiveStatus, RouteStop } from "../src/railradar/types";
 import { normalizeLive } from "../src/railradar/normalize";
-import { DIVERTED_FETCHED_AT, rawDiverted } from "./helpers";
+import { DIVERTED_FETCHED_AT, DIVERTED_LOST_FETCHED_AT, rawDiverted, rawDivertedLost } from "./helpers";
 
 const T = (iso: string) => Date.parse(`${iso}+05:30`);
 const NOW = T("2026-12-13T07:00:00");
@@ -189,6 +189,18 @@ describe("diversions, short runs and old data", () => {
     expect(l).toContain("ends at tambaram (tbm) this run, not chennai egmore (ms)");
     expect(l.at(-1)).toBe("no live update since 13:33 (47 min). railradar hasn't seen it since.");
     expect(out).not.toContain("updated");
+  });
+
+  it("real 16128 14 dec run that railradar called cancelled", () => {
+    const out = formatStatus(normalizeLive(rawDivertedLost()), { station: "TBM", now: DIVERTED_LOST_FETCHED_AT });
+    const l = lines(out);
+    expect(l[0]).toBe("16128 chennai egmore guv chennai exp · started 14 dec");
+    expect(out).not.toContain("cancelled.");
+    expect(l).toContain("ends at tambaram (tbm) this run, not chennai egmore (ms)");
+    expect(l).toContain("last passed narikkudi (nkk) at 11:51");
+    expect(l).toContain("running 19 min late");
+    expect(l.find((x) => x.startsWith("your stop, tambaram (tbm):"))).toBeDefined();
+    expect(l.at(-1)).toBe("no live update since 12:38 (4 h 46 min). railradar hasn't seen it since.");
   });
 
   it("names every skipped stop when there are two or fewer", () => {

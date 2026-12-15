@@ -108,7 +108,11 @@ function movingLines(live: LiveStatus, now: number): string[] {
 
   const past = cur.distanceFromLastStationKm >= 0.1 ? `, now ${cur.distanceFromLastStationKm.toFixed(1)} km past it` : "";
   const passedAt = here ? (here.actualDeparture ?? here.actualArrival) : null;
-  const lines = [passedAt !== null ? `just passed ${label(cur)}, ${ago(now - passedAt)}${past}` : `last passed ${label(cur)}${past}`];
+  let first: string;
+  if (passedAt === null) first = `last passed ${label(cur)}${past}`;
+  else if (now - passedAt >= STALE_MS) first = `last passed ${label(cur)} at ${istTime(passedAt)}${past}`;
+  else first = `just passed ${label(cur)}, ${ago(now - passedAt)}${past}`;
+  const lines = [first];
 
   const pos = position(live);
   const next = live.route.find((r) => r.distanceKm > pos);
