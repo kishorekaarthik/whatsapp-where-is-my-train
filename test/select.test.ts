@@ -118,3 +118,37 @@ describe("selectRun", () => {
     expect((e as unknown as RailRadarError).code).toBe("STATION_NOT_FOUND");
   });
 });
+
+describe("skipped stops", () => {
+  const skippedRun = (): LiveStatus => ({
+    ...live("2026-12-13"),
+    changes: {
+      diversion: { from: { code: "SBC", name: "SBC Jn" }, to: { code: "NDLS", name: "NDLS Jn" }, skipped: [{ code: "MDU", name: "Madurai Jn" }] },
+      newDestination: { station: { code: "NDLS", name: "New Delhi" }, instead: { code: "NZM", name: "Hazrat Nizamuddin" } },
+      newSource: null,
+      skipped: [{ code: "MDU", name: "Madurai Jn" }, { code: "NZM", name: "Hazrat Nizamuddin" }],
+    },
+  });
+
+  it("a stop skipped by a diversion says so", async () => {
+    const { rr } = fake({ live: { auto: skippedRun() } });
+    const e = await selectRun(rr, { train: "12627", station: "MDU" }).catch((x) => x);
+    expect(e).toBeInstanceOf(SelectError);
+    expect(e).toMatchObject({ code: "STATION_SKIPPED", stationName: "Madurai Jn", endsAt: undefined });
+  });
+
+  it("a stop cut off by a short run names the new end", async () => {
+    const { rr } = fake({ live: { auto: skippedRun() } });
+    const e = await selectRun(rr, { train: "12627", station: "NZM" }).catch((x) => x);
+    expect(e).toMatchObject({ code: "STATION_SKIPPED", stationName: "Hazrat Nizamuddin", endsAt: "New Delhi (NDLS)" });
+  });
+
+  it("a stop cut off by a late start names the new start", async () => {
+    const run = skippedRun();
+    run.changes = { ...run.changes!, newDestination: null, newSource: { station: { code: "KPD", name: "Katpadi" }, instead: { code: "SBC", name: "KSR Bengaluru" } },
+      skipped: [{ code: "BNC", name: "Bengaluru Cant" }] };
+    const { rr } = fake({ live: { auto: run } });
+    const e = await selectRun(rr, { train: "12627", station: "BNC" }).catch((x) => x);
+    expect(e).toMatchObject({ code: "STATION_SKIPPED", stationName: "Bengaluru Cant", startsAt: "Katpadi (KPD)", endsAt: undefined });
+  });
+});

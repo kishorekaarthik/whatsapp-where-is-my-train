@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { formatStatus, journeyBar, lateLine } from "../src/format/status";
 import { messages } from "../src/format/messages";
 import type { LiveStatus, RouteStop } from "../src/railradar/types";
+import { normalizeLive } from "../src/railradar/normalize";
+import { DIVERTED_FETCHED_AT, rawDiverted } from "./helpers";
 
 const T = (iso: string) => Date.parse(`${iso}+05:30`);
 const NOW = T("2026-12-13T07:00:00");
@@ -168,7 +170,6 @@ describe("formatStatus", () => {
   it("updated age wording", () => {
     expect(formatStatus(running({ lastUpdatedAt: NOW - 20_000 }), { now: NOW })).toMatch(/updated just now$/);
     expect(formatStatus(running({ lastUpdatedAt: NOW - 7 * 60_000 }), { now: NOW })).toMatch(/updated 7 min ago$/);
-    expect(formatStatus(running({ lastUpdatedAt: NOW - 3 * 3600_000 - 60_000 }), { now: NOW })).toMatch(/updated 3 h ago$/);
   });
 
   it("number-only hint", () => {
@@ -176,6 +177,46 @@ describe("formatStatus", () => {
       "send 12627 with your station code (like 12627 kpd) to get the run coming to you",
     );
     expect(formatStatus(running(), { now: NOW })).not.toContain("station code");
+  });
+});
+
+describe("diversions, short runs and old data", () => {
+  it("real diverted 16128: diversion and new end, bar ends at tbm, old data said plainly", () => {
+    const out = formatStatus(normalizeLive(rawDiverted()), { now: DIVERTED_FETCHED_AT });
+    const l = lines(out);
+    expect(l[2]).toMatch(/^guv [━●─]{25} tbm$/);
+    expect(l).toContain("diverted between virudunagar jn (vpt) and tiruchchirappalli jn (tpj) this run. skips madurai jn, sholavandan and 3 more");
+    expect(l).toContain("ends at tambaram (tbm) this run, not chennai egmore (ms)");
+    expect(l.at(-1)).toBe("no live update since 13:33 (47 min). railradar hasn't seen it since.");
+    expect(out).not.toContain("updated");
+  });
+
+  it("names every skipped stop when there are two or fewer", () => {
+    const l = running();
+    l.changes = {
+      diversion: { from: { code: "AB", name: "Ambur" }, to: { code: "KPD", name: "Katpadi" }, skipped: [{ code: "VN", name: "Vaniyambadi" }] },
+      newDestination: null, newSource: null, skipped: [{ code: "VN", name: "Vaniyambadi" }],
+    };
+    expect(lines(formatStatus(l, { now: NOW }))).toContain("diverted between ambur (ab) and katpadi (kpd) this run. skips vaniyambadi");
+  });
+
+  it("new source", () => {
+    const l = running();
+    l.changes = { diversion: null, newDestination: null, newSource: { station: { code: "AB", name: "Ambur" }, instead: { code: "SBC", name: "KSR Bengaluru" } }, skipped: [] };
+    expect(lines(formatStatus(l, { now: NOW }))).toContain("starts from ambur (ab) this run, not ksr bengaluru (sbc)");
+  });
+
+  it("data 20 min old or newer keeps the updated line", () => {
+    expect(formatStatus(running({ lastUpdatedAt: NOW - 19 * 60_000 }), { now: NOW })).toMatch(/updated 19 min ago$/);
+    expect(formatStatus(running({ lastUpdatedAt: NOW - 20 * 60_000 }), { now: NOW })).toMatch(
+      /no live update since 06:40 \(20 min\)\. railradar hasn't seen it since\.$/,
+    );
+    expect(formatStatus(running({ lastUpdatedAt: NOW - 75 * 60_000 }), { now: NOW })).toMatch(/\(1 h 15 min\)/);
+  });
+
+  it("old data note only while the train is moving", () => {
+    const out = formatStatus(running({ state: "not_started", current: null, lastUpdatedAt: NOW - 90 * 60_000 }), { now: NOW });
+    expect(out).not.toContain("no live update");
   });
 });
 
@@ -193,6 +234,15 @@ describe("messages", () => {
     expect(messages.errors.STATION_NOT_ON_ROUTE(ctx)).toBe("12627 doesn't stop at kpd. it runs ksr bengaluru to new delhi.");
     expect(messages.errors.NEXT_RUN_NOT_FOUND(ctx)).toBe("couldn't find the next run to kpd. send 12627 kpd dd-mm with the start date.");
     expect(messages.errors.ALERTS_UNAVAILABLE(ctx)).toBe("alerts aren't open yet, sorry.");
+    expect(messages.errors.STATION_SKIPPED({ train: "16128", station: "MDU", stationName: "Madurai Jn" })).toBe(
+      "16128 skips madurai jn (mdu) this run, it's been diverted.",
+    );
+    expect(messages.errors.STATION_SKIPPED({ train: "16128", station: "MS", stationName: "Chennai Egmore", endsAt: "Tambaram (TBM)" })).toBe(
+      "16128 skips chennai egmore (ms) this run, it ends at tambaram (tbm) instead.",
+    );
+    expect(messages.errors.STATION_SKIPPED({ train: "16128", station: "GUV", stationName: "Guruvayur", startsAt: "Thrissur (TCR)" })).toBe(
+      "16128 skips guruvayur (guv) this run, it starts from thrissur (tcr) instead.",
+    );
     expect(messages.errors.TOO_MANY_ALERTS(ctx)).toBe("you already have 3 alerts. send stop to clear them.");
   });
   it("alert copy", () => {
@@ -224,7 +274,7 @@ describe("tone", () => {
   it("every reply is lowercase with no emoji", () => {
     const ctx = { train: "12627", station: "KPD", date: "2026-12-12", from: "KSR Bengaluru", to: "New Delhi", n: 10, max: 3 };
     const variants: LiveStatus[] = [
-      running(), running({ delayMinutes: 200 }), running({ state: "at_station" }), running({ state: "not_started", current: null }),
+      normalizeLive(rawDiverted()), running(), running({ delayMinutes: 200 }), running({ state: "at_station" }), running({ state: "not_started", current: null }),
       running({ state: "completed" }), running({ state: "cancelled" }),
     ];
     const outs = [

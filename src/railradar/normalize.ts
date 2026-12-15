@@ -1,6 +1,14 @@
 // The only module that knows RailRadar's raw response shape.
 // See test/fixtures/README.md for the observed shape.
-import { RailRadarError, type LiveStatus, type RouteStop, type RunState, type StationBoard } from "./types";
+import {
+  RailRadarError,
+  type LiveStatus,
+  type RouteStop,
+  type RunChanges,
+  type RunState,
+  type StationBoard,
+  type StationRef,
+} from "./types";
 
 type Raw = Record<string, any>;
 
@@ -56,6 +64,74 @@ function stop(r: Raw, delayMinutes: number): RouteStop {
   };
 }
 
+const titleCase = (s: string) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+
+/**
+ * Reads data.exceptions (DIVERTED, PARTIALLY_CANCELLED) and drops the stops this run
+ * does not serve from the route. Seen on a real 16128 capture: skipped stops are missing
+ * from route[], stops past a new destination stay in it with status cancelled/diverted.
+ */
+function runChanges(data: Raw): { changes: RunChanges; route: Raw[] } {
+  let route: Raw[] = [...data.route].sort((a, b) => (num(a.sequence) ?? 0) - (num(b.sequence) ?? 0));
+  const nameOf = (code: string, fallback: unknown) => {
+    const r = route.find((s) => s.stationCode === code);
+    return r?.stationName ? String(r.stationName) : titleCase(String(fallback ?? code));
+  };
+  const ref = (s: Raw | undefined): StationRef | null =>
+    s?.code ? { code: String(s.code), name: nameOf(String(s.code), s.name) } : null;
+  const changes: RunChanges = { diversion: null, newDestination: null, newSource: null, skipped: [] };
+  const dropped: StationRef[] = [];
+  const drop = (rs: Raw[]) => dropped.push(...rs.map((r) => ({ code: String(r.stationCode), name: String(r.stationName ?? r.stationCode) })));
+
+  for (const e of Array.isArray(data.exceptions) ? data.exceptions : []) {
+    if (e?.type === "DIVERTED" && e.diverted) {
+      const from = ref(e.diverted.from);
+      const to = ref(e.diverted.to);
+      // RailRadar also lists stops lost to a partial cancellation here (even the new
+      // destination), so keep only those between the two ends of the diversion.
+      const lo = num(e.diverted.from?.sequence) ?? -Infinity;
+      const hi = num(e.diverted.to?.sequence) ?? Infinity;
+      const listed: Raw[] = Array.isArray(e.diverted.skippedStations) ? e.diverted.skippedStations : [];
+      const inside = (s: Raw) => {
+        const seq = num(s.scheduledSequence);
+        return seq === null || (seq > lo && seq < hi);
+      };
+      const skipped = listed.filter((s) => s?.code && inside(s)).map((s) => ({ code: String(s.code), name: String(s.name ?? s.code) }));
+      if (from && to) changes.diversion = { from, to, skipped };
+    }
+    const p = e?.type === "PARTIALLY_CANCELLED" ? e.partiallyCancelled : null;
+    const station = ref(p?.newStation);
+    const instead = ref(p?.originalStation);
+    if (!p || !station || !instead) continue;
+    const at = route.findIndex((s) => s.stationCode === station.code);
+    if (p.changeType === "DESTINATION") {
+      changes.newDestination = { station, instead };
+      if (at >= 0) {
+        drop(route.slice(at + 1));
+        route = route.slice(0, at + 1);
+      }
+    } else if (p.changeType === "SOURCE") {
+      changes.newSource = { station, instead };
+      if (at >= 0) {
+        drop(route.slice(0, at));
+        route = route.slice(at);
+      }
+    }
+  }
+
+  drop(route.filter((s) => s.status === "cancelled"));
+  route = route.filter((s) => s.status !== "cancelled");
+
+  // Stops the run still serves are never "skipped".
+  const seen = new Set<string>(route.map((s) => String(s.stationCode)));
+  for (const s of [...(changes.diversion?.skipped ?? []), ...dropped]) {
+    if (seen.has(s.code)) continue;
+    seen.add(s.code);
+    changes.skipped.push(s);
+  }
+  return { changes, route };
+}
+
 export function normalizeLive(raw: unknown): LiveStatus {
   const data = dataOf(raw);
   if (!data.trainNumber || !Array.isArray(data.route) || typeof data.startDate !== "string") {
@@ -63,7 +139,8 @@ export function normalizeLive(raw: unknown): LiveStatus {
   }
   const delayMinutes = num(data.delayMinutes) ?? num(data.currentLocation?.delayMinutes) ?? 0;
   const loc = data.currentLocation;
-  const route = data.route.map((r: Raw) => stop(r, delayMinutes)).sort((a: RouteStop, b: RouteStop) => a.distanceKm - b.distanceKm);
+  const { changes, route: served } = runChanges(data);
+  const route = served.map((r) => stop(r, delayMinutes)).sort((a, b) => a.distanceKm - b.distanceKm);
   return {
     trainNumber: String(data.trainNumber),
     trainName: String(data.trainName ?? data.train?.name ?? ""),
@@ -81,6 +158,7 @@ export function normalizeLive(raw: unknown): LiveStatus {
         }
       : null,
     route,
+    changes,
   };
 }
 

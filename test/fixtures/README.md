@@ -10,6 +10,7 @@ Each file is `{ "status": <http status>, "body": <json> }`.
 | `live-completed.json` | `GET /v1/trains/22691/live?date=2026-11-18` (real, status `completed`) |
 | `live-unknown-train.json` | `GET /v1/trains/99999/live` (real 404 `TRAIN_NOT_FOUND`) |
 | `live-not-running.json` | hand-written 422 `TRAIN_NOT_RUNNING` in the same error envelope (22691 runs daily, so no real 422 was captured) |
+| `live-diverted.json` | `GET /v1/trains/16128/live` (real, run 2026-12-13, fetched 2026-12-14 14:20 IST from the bot's cache; diverted VPT-TPJ and short-terminated at TBM; position 47 min old; diversion geometry removed) |
 | `board.json` | `GET /v1/stations/KPD/live?hours=8` (real, 44 trains) |
 | `board-unknown.json` | `GET /v1/stations/ZZZZ/live` (real 404 `STATION_NOT_FOUND`) |
 
@@ -34,3 +35,15 @@ Each file is `{ "status": <http status>, "body": <json> }`.
   trains that already left (2 h back), so run selection must skip `departed`.
 - Rate-limit headers present; 404 responses appeared to not always decrement the monthly count.
 - Note: 12627 does not call at KPD; KPD in formatter tests is illustrative only.
+
+## Diversions and partial cancellations (from `live-diverted.json`)
+
+- `data.exceptions[]`: `{ type: "DIVERTED", diverted: { from, to, skippedStations, cancelledStationCodes, ... } }`
+  and `{ type: "PARTIALLY_CANCELLED", partiallyCancelled: { changeType: "DESTINATION", originalStation, newStation } }`.
+  Station refs are `{ code, name (UPPERCASE), sequence }`.
+- `diverted.skippedStations` also lists stops lost to the partial cancellation, even the new
+  destination (TBM). Only those with `scheduledSequence` between `from` and `to` are diversion skips.
+- Stops skipped by the diversion are missing from `route[]`; diverted stops are in it with
+  fractional `sequence` and `isDiverted: true`. Stops past the new destination stay in `route[]`
+  with status `cancelled` or `diverted`.
+- `lastUpdatedAt` is RailRadar's last position fix. Here it was 47 min before the fetch.

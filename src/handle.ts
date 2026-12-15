@@ -23,7 +23,7 @@ const DAY = 86_400_000;
 
 function errorReply(e: unknown, ctx: ErrorContext): string {
   if (e instanceof RailRadarError) return messages.errors[e.code](ctx);
-  if (e instanceof SelectError) return messages.errors[e.code]({ ...ctx, from: e.from, to: e.to });
+  if (e instanceof SelectError) return messages.errors[e.code]({ ...ctx, ...e.info });
   console.error("handleIncoming: unexpected error", e);
   return messages.errors.UNAVAILABLE(ctx);
 }
